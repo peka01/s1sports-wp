@@ -104,44 +104,19 @@ document.addEventListener('DOMContentLoaded', () => {
       button.setAttribute('aria-expanded', String(open));
       nav?.classList.toggle('breakdance-menu--enabled', open);
       nav?.classList.toggle('breakdance-responsive-menu--open', open);
-      const list = nav?.querySelector('.breakdance-menu-list');
-      list?.classList.toggle('is-visible', open);
-      // The flash bar on the start page pushes the header down, so the phone menu (fixed at 95px in mirror.css) opens below the header instead.
-      const header = button.closest('header');
-      if (list && header && document.querySelector('.s1-flash-bar')) {
-        const top = Math.max(0, Math.round(header.getBoundingClientRect().bottom));
-        list.style.setProperty('top', open ? top + 'px' : '', open ? 'important' : '');
-        list.style.setProperty('max-height', open ? 'calc(100dvh - ' + top + 'px)' : '', open ? 'important' : '');
-      }
+      nav?.querySelector('.breakdance-menu-list')?.classList.toggle('is-visible', open);
     });
   });
-  // Start page flash as a popup or a corner card (inc/flash.php): open after a short pause, and once closed, not again in this browser.
-  const flashSeen = key => { try { return localStorage.getItem('s1-flash-' + key) === '1'; } catch (e) { return false; } };
-  const flashClose = (box, key) => { try { localStorage.setItem('s1-flash-' + key, '1'); } catch (e) {} };
+  // Start page flash, the card in the corner (inc/flash.php): slides in after a short pause; once closed, not again in this browser.
   document.querySelectorAll('[data-s1-flash]').forEach(box => {
-    const key = box.dataset.s1Flash;
-    const preview = box.dataset.s1FlashPreview === '1';
-    if (!preview && flashSeen(key)) return;
-    const isDialog = box.tagName === 'DIALOG';
-    const close = () => {
-      flashClose(box, key);
-      if (isDialog) { if (box.open) box.close(); } else { box.hidden = true; box.classList.remove('is-open'); }
-    };
-    box.querySelectorAll('[data-s1-flash-close]').forEach(button => button.addEventListener('click', close));
-    box.querySelectorAll('.s1-card__button').forEach(link => link.addEventListener('click', () => flashClose(box, key)));
-    if (isDialog) {
-      box.addEventListener('cancel', () => flashClose(box, key));
-      box.addEventListener('click', event => { if (event.target === box) close(); });
-    }
-    setTimeout(() => {
-      if (isDialog) {
-        if (typeof box.showModal !== 'function') return;
-        box.showModal();
-      } else {
-        box.hidden = false;
-        box.classList.add('is-open');
-      }
-    }, isDialog ? 1200 : 1800);
+    const store = 's1-flash-' + box.dataset.s1Flash;
+    const remember = () => { try { localStorage.setItem(store, '1'); } catch (e) {} };
+    let seen = false;
+    try { seen = localStorage.getItem(store) === '1'; } catch (e) {}
+    if (seen && box.dataset.s1FlashPreview !== '1') return;
+    box.querySelector('[data-s1-flash-close]')?.addEventListener('click', () => { remember(); box.hidden = true; box.classList.remove('is-open'); });
+    box.querySelector('.s1-card__button')?.addEventListener('click', remember);
+    setTimeout(() => { box.hidden = false; box.classList.add('is-open'); }, 1800);
   });
   document.querySelectorAll('form[data-s1-contact]').forEach(form => {
     form.addEventListener('submit', async event => {
