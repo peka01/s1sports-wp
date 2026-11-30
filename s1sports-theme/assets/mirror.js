@@ -104,7 +104,15 @@ document.addEventListener('DOMContentLoaded', () => {
       button.setAttribute('aria-expanded', String(open));
       nav?.classList.toggle('breakdance-menu--enabled', open);
       nav?.classList.toggle('breakdance-responsive-menu--open', open);
-      nav?.querySelector('.breakdance-menu-list')?.classList.toggle('is-visible', open);
+      const list = nav?.querySelector('.breakdance-menu-list');
+      list?.classList.toggle('is-visible', open);
+      // The flash bar on the start page pushes the header down, so the phone menu (fixed at 95px in mirror.css) opens below the header instead.
+      const header = button.closest('header');
+      if (list && header && document.querySelector('.s1-flash-bar')) {
+        const top = Math.max(0, Math.round(header.getBoundingClientRect().bottom));
+        list.style.setProperty('top', open ? top + 'px' : '', open ? 'important' : '');
+        list.style.setProperty('max-height', open ? 'calc(100dvh - ' + top + 'px)' : '', open ? 'important' : '');
+      }
     });
   });
   document.querySelectorAll('form[data-s1-contact]').forEach(form => {
