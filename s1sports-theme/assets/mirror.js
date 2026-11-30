@@ -115,6 +115,34 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
   });
+  // Start page flash as a popup or a corner card (inc/flash.php): open after a short pause, and once closed, not again in this browser.
+  const flashSeen = key => { try { return localStorage.getItem('s1-flash-' + key) === '1'; } catch (e) { return false; } };
+  const flashClose = (box, key) => { try { localStorage.setItem('s1-flash-' + key, '1'); } catch (e) {} };
+  document.querySelectorAll('[data-s1-flash]').forEach(box => {
+    const key = box.dataset.s1Flash;
+    const preview = box.dataset.s1FlashPreview === '1';
+    if (!preview && flashSeen(key)) return;
+    const isDialog = box.tagName === 'DIALOG';
+    const close = () => {
+      flashClose(box, key);
+      if (isDialog) { if (box.open) box.close(); } else { box.hidden = true; box.classList.remove('is-open'); }
+    };
+    box.querySelectorAll('[data-s1-flash-close]').forEach(button => button.addEventListener('click', close));
+    box.querySelectorAll('.s1-card__button').forEach(link => link.addEventListener('click', () => flashClose(box, key)));
+    if (isDialog) {
+      box.addEventListener('cancel', () => flashClose(box, key));
+      box.addEventListener('click', event => { if (event.target === box) close(); });
+    }
+    setTimeout(() => {
+      if (isDialog) {
+        if (typeof box.showModal !== 'function') return;
+        box.showModal();
+      } else {
+        box.hidden = false;
+        box.classList.add('is-open');
+      }
+    }, isDialog ? 1200 : 1800);
+  });
   document.querySelectorAll('form[data-s1-contact]').forEach(form => {
     form.addEventListener('submit', async event => {
       event.preventDefault();
