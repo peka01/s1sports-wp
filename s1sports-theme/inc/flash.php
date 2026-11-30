@@ -10,7 +10,7 @@
  * editors can look at it before switching it on with ?s1_flash_preview=1 (the popup and the corner
  * card then show every time).
  *
- * Meta: s1_flash_show, s1_flash_style (array of bar/box/popup/corner, default bar), s1_flash_label,
+ * Meta: s1_flash_show, s1_flash_style (array of bar/box/popup/corner, default corner: Simon's choice), s1_flash_label,
  * s1_flash_text, s1_flash_link (ACF link array), s1_flash_until (Ymd), s1_flash_more, s1_flash_button,
  * s1_flash_image (attachment id, copied to the English page by WPML). The rest is per language:
  * Start and Home have their own flash.
@@ -36,7 +36,7 @@ function s1_flash_data(int $post_id): ?array {
     $styles = array_values(array_intersect(['bar', 'box', 'popup', 'corner'], (array) $styles));
     $image = (int) get_post_meta($post_id, 's1_flash_image', true);
     return [
-        'styles' => $styles ?: ['bar'],
+        'styles' => $styles ?: ['corner'],
         'preview' => $preview,
         'more' => trim((string) get_post_meta($post_id, 's1_flash_more', true)),
         'button' => trim((string) get_post_meta($post_id, 's1_flash_button', true)),
@@ -136,13 +136,13 @@ function s1_flash_fields(array $entry, string $prefix, int $post_id): array {
             'instructions' => $en ? 'Gäller den engelska startsidan (s1sports.co).' : 'Gäller den svenska startsidan. Den engelska har en egen flash på sidan Home.'],
         ['key' => $prefix . 's1_flash_style', 'name' => 's1_flash_style', 'label' => 'Hur ska flashen synas?', 'type' => 'checkbox',
             'choices' => [
+                'corner' => 'Hörn: ett litet kort som glider in nere till höger (tills besökaren stänger det). Det här är det vanliga valet.',
                 'bar' => 'List: en grön list över hela bredden, ovanför menyn',
                 'box' => 'Ruta: en grön ruta ovanför den stora rubriken',
                 'popup' => 'Popup: ett fönster mitt på skärmen när sidan öppnas (en gång per besökare)',
-                'corner' => 'Hörn: ett litet kort som glider in nere till höger (tills besökaren stänger det)',
             ],
-            'default_value' => ['bar'], 'layout' => 'vertical', 'return_format' => 'value', 'wpml_cf_preferences' => 2,
-            'instructions' => 'Du kan välja flera. Popup och Hörn kan också ha en bild, en längre text och en knapp, se längst ner.'],
+            'default_value' => ['corner'], 'layout' => 'vertical', 'return_format' => 'value', 'wpml_cf_preferences' => 2,
+            'instructions' => 'Hörn är det vi har valt för startsidan. Du kan välja flera. Hörn och Popup kan också ha en bild, en längre text och en knapp, se längst ner.'],
         ['key' => $prefix . 's1_flash_label', 'name' => 's1_flash_label', 'label' => 'Liten etikett', 'type' => 'text',
             'default_value' => $en ? 'New' : 'Nytt', 'maxlength' => 20, 'wrapper' => ['width' => '25'], 'wpml_cf_preferences' => 2,
             'instructions' => 'Till exempel Nytt, Event eller Anmälan öppen. Kan lämnas tom.'],
