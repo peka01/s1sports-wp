@@ -5,6 +5,7 @@ require_once get_template_directory() . '/inc/athletes.php';
 require_once get_template_directory() . '/inc/development.php';
 require_once get_template_directory() . '/inc/page-content.php';
 require_once get_template_directory() . '/inc/team.php';
+require_once get_template_directory() . '/inc/flash.php';
 require_once get_template_directory() . '/inc/site-parts.php';
 require_once get_template_directory() . '/inc/guide.php';
 add_action('after_setup_theme', function () {

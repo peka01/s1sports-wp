@@ -577,6 +577,8 @@ function s1_page_content_fields(array $entry): array {
             ];
         }
     }
+    // The flash sits at the very top of the start page, so its tab comes first.
+    if (function_exists('s1_flash_fields')) array_splice($fields, 1, 0, s1_flash_fields($entry, $prefix, s1_page_content_admin_post_id()));
     if (function_exists('s1_team_fields')) $fields = array_merge($fields, s1_team_fields($entry, $prefix, s1_page_content_admin_post_id()));
     return $fields;
 }
