@@ -34,8 +34,8 @@ function s1_flash_data(int $post_id): ?array {
 }
 
 function s1_flash_html(array $flash): string {
-    $inner = '<span class="s1-flash__dot" aria-hidden="true"></span>'
-        . ($flash['label'] !== '' ? '<span class="s1-flash__label">' . esc_html($flash['label']) . '</span>' : '')
+    $dot = '<span class="s1-flash__dot" aria-hidden="true"></span>';
+    $inner = ($flash['label'] !== '' ? '<span class="s1-flash__label">' . $dot . esc_html($flash['label']) . '</span>' : $dot)
         . '<span class="s1-flash__text">' . esc_html($flash['text']) . '</span>';
     if ($flash['url'] === '') return '<p class="s1-flash">' . $inner . '</p>';
     $arrow = '<svg class="s1-flash__arrow" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
