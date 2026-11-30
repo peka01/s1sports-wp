@@ -7,13 +7,13 @@
 //
 // Exit code 1 when a check fails.
 
-import { readFileSync, existsSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { root, authHeaders, hasLocalAuth, viaProxy } from './lib/env.mjs';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const themeVersion = readFileSync(join(root, 's1sports-theme/style.css'), 'utf8').match(/^Version:\s*(.+)$/m)[1].trim();
-const pluginVersion = readFileSync(join(root, 's1sports-content/s1sports-content.php'), 'utf8').match(/Version:\s*([\d.]+)/)[1];
+// Expected versions: the files in this checkout, or what scripts/deploy.mjs just installed (also after a rollback).
+const themeVersion = process.env.S1_EXPECT_THEME || readFileSync(join(root, 's1sports-theme/style.css'), 'utf8').match(/^Version:\s*(.+)$/m)[1].trim();
+const pluginVersion = process.env.S1_EXPECT_PLUGIN || readFileSync(join(root, 's1sports-content/s1sports-content.php'), 'utf8').match(/Version:\s*([\d.]+)/)[1];
 
 const sites = {
   sv: {
@@ -86,15 +86,14 @@ for (const [lang, site] of Object.entries(sites)) {
   console.log('');
 }
 
-// Plugin version, when the API credentials in .env are available.
-const envFile = join(root, '.env');
-if (existsSync(envFile)) {
-  const env = Object.fromEntries(readFileSync(envFile, 'utf8').split(/\r?\n/).map((l) => l.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*?)\s*$/)).filter(Boolean).map((m) => [m[1], m[2]]));
-  if (env.WP_USER && env.WP_APP_PASSWORD) {
-    const auth = 'Basic ' + Buffer.from(`${env.WP_USER}:${env.WP_APP_PASSWORD}`).toString('base64');
-    const res = await fetch('https://s1sports.se/wp-json/wp/v2/plugins?_fields=plugin,status,version', { headers: { Authorization: auth } });
-    const plugin = res.ok ? (await res.json()).find((p) => p.plugin.startsWith('s1sports-content/')) : null;
+// Plugin version, when the API credentials are available (.env, or the cloud environment's network secret).
+if (hasLocalAuth || viaProxy) {
+  const res = await fetch('https://s1sports.se/wp-json/wp/v2/plugins?_fields=plugin,status,version', { headers: authHeaders() });
+  if (res.ok) {
+    const plugin = (await res.json()).find((p) => p.plugin.startsWith('s1sports-content/'));
     check(plugin && plugin.status === 'active' && plugin.version === pluginVersion, `plugin s1sports-content is ${plugin ? plugin.status + ' ' + plugin.version : 'not found'}`);
+  } else {
+    console.log(`  info  plugin version not checked (${res.status}: no credentials for the API)`);
   }
 }
 

@@ -8,8 +8,8 @@ Read `AGENTS.md` before changing code; its rules apply here too.
 
 - Fork of github.com/maxloman97/s1sports-wp. `origin` is the fork (peka01/s1sports-wp), `upstream` is Max's original.
 - The fork is Per's own. Commit and push straight to `main` on `origin`: no feature branches, no pull requests. Never push to `upstream`.
-- `s1sports-theme/` is the active theme, `s1sports-content/` the content plugin. Nothing deploys automatically: a change reaches the site only when the theme or plugin is uploaded to WordPress.
-- `scripts/wp.mjs` is a REST API client for the live site. Credentials live in `.env` in the repo root (an Application Password, admin rights). `.env` is gitignored; never print, commit or copy its contents.
+- `s1sports-theme/` is the active theme, `s1sports-content/` the content plugin. Nothing deploys automatically: a change reaches the site only when it is deployed with `scripts/deploy.mjs` (see Deploy below).
+- `scripts/wp.mjs` is a REST API client for the live site. Credentials live in `.env` in the repo root (an Application Password, admin rights), or in a cloud session in the environment's network secret. `.env` is gitignored; never print, commit or copy its contents.
 
 ## Where each kind of change lives
 
@@ -27,7 +27,23 @@ WordPress Playground runs the theme and plugin locally with sample content (`dev
 
 `MSYS_NO_PATHCONV=1` stops Git Bash from rewriting the `/wordpress/...` paths. `dev/mu-plugins/s1-dev-autologin.php` signs the local browser in as admin; it is only mounted into Playground and must never be uploaded to the live site. WPML is not available locally. `dev/mu-plugins/s1-dev-wpml-mock.php` (mounted the same way) stands in for the WPML language filters: add `?lang=en` to a URL to render it in English. It does not filter content by language. Add `--mount-dir dev/mu-plugins/s1-dev-wpml-mock.php /wordpress/wp-content/mu-plugins/s1-dev-wpml-mock.php` to the command above.
 
-After uploading to the live site, run `node scripts/check-live.mjs`: a read-only check of all pages on both domains (language, theme version, dropdown, language switcher, spelling, Development pages, sport cards, plugin version).
+After deploying to the live site, `node scripts/check-live.mjs` runs by itself (run it by hand after a manual upload): a read-only check of all pages on both domains (language, theme version, dropdown, language switcher, spelling, Development pages, sport cards, plugin version).
+
+## Deploy
+
+`scripts/deploy.mjs` installs the theme and/or the plugin on the live site straight from git, no zip files by hand. It works on any computer with the repo and in a cloud session (also from a phone). It builds the zip with `git archive` from a commit (only committed files) and sends it to `/wp-json/s1/v1/deploy`, an admin-only endpoint in the plugin (`s1sports-content/inc/deploy.php`, plugin 0.10.0 or later) that installs it like "Replace current with uploaded" in wp-admin. It only accepts the two S1 Sports packages.
+
+    node scripts/deploy.mjs status                 # installed versions, last deploys
+    node scripts/deploy.mjs theme                  # dry run: what would change
+    node scripts/deploy.mjs theme --write          # deploy; then runs check-live.mjs
+    node scripts/deploy.mjs both --write           # plugin first, then theme
+    node scripts/deploy.mjs theme --ref <commit> --write   # roll back to an older commit
+
+Commit and push first, bump the version in `style.css` / `s1sports-content.php` for every release, show the dry run and ask for the go-ahead before `--write`. A zip for a manual upload, if ever needed: `git archive --format=zip -o s1sports-theme-X.Y.Z.zip HEAD s1sports-theme`.
+
+## Cloud sessions
+
+Use the cloud environment **s1sports-wp**: its network allows s1sports.se and s1sports.co, and the Application Password is saved there as a network secret for s1sports.se, which the proxy adds to every request. No `.env` is needed in the cloud. `scripts/lib/env.mjs` makes Node's fetch use the session's proxy (it re-runs the script with `NODE_USE_ENV_PROXY=1`), so `wp.mjs`, `check-live.mjs` and `deploy.mjs` run as usual. Playground does not work in the cloud (it needs wordpress.org).
 
 ## Rules
 

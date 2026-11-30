@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Small client for the S1 Sports WordPress REST API. No dependencies (Node 18+).
-// Credentials come from the .env file in the repo root (never committed), never from the command line.
+// Credentials come from the .env file in the repo root (never committed) or, in a cloud session, from the
+// environment's network secret for s1sports.se; never from the command line.
 //
 //   node scripts/wp.mjs check                                   who am I, what may I do
 //   node scripts/wp.mjs GET  "/wp/v2/atleter?per_page=5&_fields=id,title,slug"
@@ -12,19 +13,9 @@
 // Flags:  --en     use the English domain (WP_URL_EN) instead of the Swedish one
 //         --write  required for anything that changes the live site
 
+import { env, authHeaders, hasLocalAuth, viaProxy } from './lib/env.mjs';
 import { readFileSync, existsSync } from 'node:fs';
-import { basename, dirname, extname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-
-const here = dirname(fileURLToPath(import.meta.url));
-const env = {};
-const envFile = join(here, '..', '.env');
-if (existsSync(envFile)) {
-  for (const line of readFileSync(envFile, 'utf8').split(/\r?\n/)) {
-    const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*?)\s*$/);
-    if (m && !line.trim().startsWith('#')) env[m[1]] = m[2].replace(/^(['"])(.*)\1$/, '$2');
-  }
-}
+import { basename, extname } from 'node:path';
 
 const args = process.argv.slice(2);
 const flag = (name) => {
@@ -37,11 +28,9 @@ const useEn = flag('--en');
 const allowWrite = flag('--write');
 
 const base = ((useEn ? env.WP_URL_EN : env.WP_URL) || 'https://s1sports.se').replace(/\/+$/, '');
-const headers = { 'User-Agent': 's1sports-wp-client', Accept: 'application/json' };
-const hasAuth = Boolean(env.WP_USER && env.WP_APP_PASSWORD);
-if (hasAuth) {
-  headers.Authorization = 'Basic ' + Buffer.from(`${env.WP_USER}:${env.WP_APP_PASSWORD}`).toString('base64');
-}
+const headers = { 'User-Agent': 's1sports-wp-client', Accept: 'application/json', ...authHeaders() };
+// In a cloud session the proxy adds the Application Password (network secret), so none is needed here.
+const hasAuth = hasLocalAuth || viaProxy;
 
 function fail(message) {
   console.error(message);
@@ -50,7 +39,7 @@ function fail(message) {
 
 async function call(method, path, body, extraHeaders = {}) {
   if (method !== 'GET' && !allowWrite) fail(`${method} changes the live site. Add --write to confirm.`);
-  if (method !== 'GET' && !hasAuth) fail('WP_USER and WP_APP_PASSWORD are not set in .env.');
+  if (method !== 'GET' && !hasAuth) fail('WP_USER and WP_APP_PASSWORD are not set in .env (and this is not a cloud session with a network secret).');
   const url = base + '/wp-json' + (path.startsWith('/') ? path : '/' + path);
   const res = await fetch(url, { method, headers: { ...headers, ...extraHeaders }, body });
   const text = await res.text();

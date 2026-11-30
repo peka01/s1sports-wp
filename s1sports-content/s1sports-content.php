@@ -2,16 +2,17 @@
 /**
  * Plugin Name: S1 Sports Content
  * Description: Athletes, events and the meeting form for the S1 Sports theme.
- * Version: 0.9.1
+ * Version: 0.10.0
  * Requires PHP: 8.0
  * Text Domain: s1sports-content
  */
 defined('ABSPATH') || exit;
 
-const S1_CONTENT_VERSION = '0.9.1';
+const S1_CONTENT_VERSION = '0.10.0';
 
 require_once __DIR__ . '/inc/contact.php';
 require_once __DIR__ . '/inc/events.php';
+require_once __DIR__ . '/inc/deploy.php';
 
 add_action('init', function () {
     // The production site already owns this post type. Register it only in fresh local installs.
