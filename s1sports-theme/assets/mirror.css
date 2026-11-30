@@ -73,24 +73,3 @@
 /* Kontakta oss / Contact us: the heading section had a 450px minimum height with the text centred in it, which left a large empty gap above the form; the form now starts 3rem below the text. */
 .breakdance .bde-section-554-100 .section-container,.breakdance .bde-section-557-100 .section-container{min-height:0}
 .breakdance .bde-form-builder-554-106,.breakdance .bde-form-builder-557-106{margin-top:0}
-/* Start page: the "flash", a card that slides in at the bottom right (at the bottom on phones), editable on Start / Home in the tab "Flash" (markup from s1_flash_html() in inc/flash.php). Dark card with a green label, the heading, an optional image and longer text, and a green button. mirror.js opens it after a short pause and remembers when a visitor closes it. */
-.s1-corner{position:fixed;right:24px;bottom:24px;z-index:1003;width:340px;max-width:calc(100vw - 24px)}
-.s1-corner[hidden]{display:none}
-.s1-corner.is-open{animation:s1-corner-in .45s ease-out both}
-@keyframes s1-corner-in{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
-.s1-card{position:relative;overflow:hidden;border:1px solid #2a2a2a;border-radius:20px;background:#141414;box-shadow:0 20px 50px rgba(0,0,0,.55);color:#fff;font-family:Roboto,sans-serif;text-align:left}
-.s1-card__image{display:block;width:100%;aspect-ratio:2/1;object-fit:cover;background:#222}
-.s1-card__body{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:20px 20px 22px}
-.s1-card__label{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:9999px;background:#3ddc84;color:#0d0d0d;font:700 12px/16px Roboto,sans-serif;letter-spacing:.08em;text-transform:uppercase}
-.s1-card__dot{flex:none;width:8px;height:8px;border-radius:50%;background:#0d0d0d}
-.s1-card__title{margin:0;padding-right:28px;color:#fff;font:700 19px/25px Roboto,sans-serif;text-wrap:balance}
-.s1-card__text{margin:0;color:#c7c7c7;font:300 15px/22px Roboto,sans-serif}
-.s1-card__button{display:inline-flex;align-items:center;gap:10px;margin-top:4px;padding:11px 20px;border-radius:9999px;background:#3ddc84;color:#0d0d0d!important;font:600 15px/20px Roboto,sans-serif;text-decoration:none!important}
-.s1-card__button:hover{background:#5ae79a}
-.s1-card__button svg{transition:transform .2s ease}
-.s1-card__button:hover svg{transform:translateX(3px)}
-.s1-card__close{position:absolute;top:8px;right:8px;z-index:1;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;cursor:pointer}
-.s1-card__close:hover{background:rgba(0,0,0,.8)}
-.s1-card__close:focus-visible,.s1-card__button:focus-visible{outline:2px solid #fff;outline-offset:3px}
-@media(max-width:479px){.s1-corner{right:12px;left:12px;bottom:12px;width:auto;max-width:none}}
-@media(prefers-reduced-motion:reduce){.s1-corner.is-open{animation:none}.s1-card__button svg{transition:none}}

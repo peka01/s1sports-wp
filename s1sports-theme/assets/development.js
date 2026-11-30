@@ -60,6 +60,18 @@ document.addEventListener('DOMContentLoaded', () => {
     document.documentElement.classList.add('s1d-lock');
     dialog.querySelectorAll('[data-s1d-gallery]').forEach(startGallery);
   });
+  // A link to the page with #s1d-event-<id> (for example from the flash card) opens that event's window directly.
+  const fromHash = /^#s1d-event-\d+$/.test(location.hash) ? document.getElementById(location.hash.slice(1)) : null;
+  if (fromHash && fromHash.tagName === 'DIALOG' && typeof fromHash.showModal === 'function') {
+    const row = document.querySelector('[data-s1d-open="' + fromHash.id + '"]');
+    // A previous event is hidden under "Kommande": show all so the row is there behind the window.
+    if (row?.closest('[data-s1d-status]')?.hidden && events) events.querySelector('[data-s1d-filter="all"]')?.click();
+    row?.closest('[data-s1d-status]')?.scrollIntoView({ block: 'center' });
+    fromHash.showModal();
+    document.documentElement.classList.add('s1d-lock');
+    fromHash.querySelectorAll('[data-s1d-gallery]').forEach(startGallery);
+    opener = row;
+  }
   document.querySelectorAll('dialog.s1d-modal').forEach((dialog) => {
     dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
     dialog.addEventListener('close', () => {
