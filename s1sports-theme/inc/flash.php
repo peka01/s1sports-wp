@@ -28,14 +28,15 @@ function s1_flash_is_home(array $entry): bool {
     return ($entry['slug'] ?? '') === 'home';
 }
 
-/** The start page of the current language, where the flash is stored. */
-function s1_flash_source_id(): int {
+/** The start page of a language (default: the current one), where the flash is stored. */
+function s1_flash_source_id(?string $lang = null): int {
+    $lang = $lang ?? (s1_lang() === 'en' ? 'en' : 'sv');
     $front = (int) get_option('page_on_front');
-    if (s1_lang() !== 'en') return $front;
     if (has_filter('wpml_object_id')) {
-        $id = (int) apply_filters('wpml_object_id', $front, 'page', false, 'en');
+        $id = (int) apply_filters('wpml_object_id', $front, 'page', false, $lang);
         if ($id) return $id;
     }
+    if ($lang !== 'en') return $front;
     $home = get_page_by_path('home');
     return $home ? (int) $home->ID : $front;
 }
@@ -173,7 +174,7 @@ function s1_flash_fields(array $entry, string $prefix, int $post_id): array {
     return [
         ['key' => $prefix . 'tab_flash', 'label' => 'Flash', 'type' => 'tab', 'placement' => 'top'],
         ['key' => $prefix . 'flash_help', 'label' => '', 'type' => 'message',
-            'message' => 'Ett litet kort som glider in nere till höger (längst ner på mobilen), för något besökarna ska se direkt: ett nytt event, ett läger, en artikel. Det ligger kvar tills besökaren stänger det. Alla texter i kortet skriver du här.'
+            'message' => 'Ett litet kort som glider in nere till höger (längst ner på mobilen), för något besökarna ska se direkt: ett nytt event, ett läger, en artikel. Det ligger kvar tills besökaren stänger det. Alla texter i kortet skriver du här. Snabbast: öppna eventet, sidan eller atleten och klicka på <strong>Gör en flash av …</strong> i rutan Flash, så fylls allt i här.'
                 . ($preview ? ' <a href="' . esc_url($preview) . '" target="_blank" rel="noopener">Förhandsgranska flashen</a> (bara du som är inloggad ser den innan den är påslagen; klicka på Uppdatera först).' : '')],
         ['key' => $prefix . 's1_flash_show', 'name' => 's1_flash_show', 'label' => 'Visa flashen', 'type' => 'true_false',
             'ui' => 1, 'ui_on_text' => 'Ja', 'ui_off_text' => 'Nej', 'default_value' => 0, 'wpml_cf_preferences' => 2,
@@ -207,9 +208,9 @@ function s1_flash_fields(array $entry, string $prefix, int $post_id): array {
                 'none' => 'Ingen knapp',
             ],
             'default_value' => 'page', 'layout' => 'horizontal', 'return_format' => 'value', 'wpml_cf_preferences' => 2],
-        ['key' => $prefix . 's1_flash_page', 'name' => 's1_flash_page', 'label' => 'Sida', 'type' => 'post_object', 'post_type' => ['page'],
+        ['key' => $prefix . 's1_flash_page', 'name' => 's1_flash_page', 'label' => 'Sida', 'type' => 'post_object', 'post_type' => ['page', 'post'],
             'return_format' => 'id', 'ui' => 1, 'allow_null' => 1, 'multiple' => 0, 'conditional_logic' => $when('s1_flash_target', 'page'), 'wpml_cf_preferences' => 2,
-            'instructions' => 'Sök på sidans namn, till exempel Development Golf.' . ($en ? ' Välj den engelska sidan.' : '')],
+            'instructions' => 'Sök på sidans eller artikelns namn, till exempel Development Golf.' . ($en ? ' Välj den engelska sidan.' : '')],
         ['key' => $prefix . 's1_flash_event', 'name' => 's1_flash_event', 'label' => 'Event', 'type' => 'post_object', 'post_type' => ['s1_event'],
             'return_format' => 'id', 'ui' => 1, 'allow_null' => 1, 'multiple' => 0, 'wrapper' => ['width' => '50'], 'conditional_logic' => $when('s1_flash_target', 'event'), 'wpml_cf_preferences' => 2,
             'instructions' => 'Sök på eventets namn.' . ($en ? ' Välj det engelska eventet.' : '')],
@@ -236,3 +237,171 @@ function s1_flash_fields(array $entry, string $prefix, int $post_id): array {
             'instructions' => 'Sista dagen kortet syns. Dagen efter försvinner det av sig själv. Lämna tomt för att visa det tills du stänger av det.'],
     ];
 }
+
+/* ------------------------------------------------ "Gör en flash av …" (pre-filled) */
+
+/** The language of a post: WPML's, or (without WPML) English for the English snapshot slugs. */
+function s1_flash_post_lang(WP_Post $post): string {
+    if (has_filter('wpml_element_language_code')) {
+        $code = apply_filters('wpml_element_language_code', null, ['element_id' => $post->ID, 'element_type' => 'post_' . $post->post_type]);
+        if (is_string($code) && $code !== '') return $code === 'en' ? 'en' : 'sv';
+    }
+    return in_array($post->post_name, ['home', 'junior-development', 'about-us', 'pro-consulting', 'our-services', 'our-athletes', 'contact', 'college-recruiting', 'book-a-meeting'], true) ? 'en' : 'sv';
+}
+
+function s1_flash_cut(string $text, int $max): string {
+    $text = trim((string) preg_replace('/\s+/u', ' ', wp_strip_all_tags($text)));
+    if (mb_strlen($text) <= $max) return $text;
+    $cut = mb_substr($text, 0, $max - 1);
+    $space = mb_strrpos($cut, ' ');
+    return rtrim($space > $max * 0.6 ? mb_substr($cut, 0, $space) : $cut, " ,.;:–-") . '…';
+}
+
+/** Post types that can become a flash: what the thing is called in wp-admin. */
+const S1_FLASH_FROM = ['s1_event' => 'eventet', 'page' => 'sidan', 'post' => 'artikeln', 'atleter' => 'atleten'];
+
+/** The flash fields filled in from an event, a page, an article or an athlete. */
+function s1_flash_prefill(WP_Post $post, string $lang): array {
+    $en = $lang === 'en';
+    $t = static fn(string $sv, string $english): string => $en ? $english : $sv;
+    $meta = static fn(string $key): string => is_scalar($v = get_post_meta($post->ID, $key, true)) ? trim((string) $v) : '';
+    $title = trim(html_entity_decode(get_the_title($post), ENT_QUOTES, 'UTF-8'));
+    $fill = ['s1_flash_show' => 1, 's1_flash_new_tab' => 0];
+
+    if ($post->post_type === 's1_event') {
+        $start = $meta('s1_event_start');
+        $end = $meta('s1_event_end');
+        $switched = switch_to_locale($en ? 'en_US' : 'sv_SE');
+        $dates = function_exists('s1_event_date_label') ? s1_event_date_label($start, $end) : '';
+        if ($switched) restore_previous_locale();
+        $last = preg_match('/^\d{8}$/', $end) ? $end : $start;
+        $upcoming = preg_match('/^\d{8}$/', $last) && $last >= wp_date('Ymd');
+        $more = $meta('s1_event_summary') !== '' ? $meta('s1_event_summary') : s1_flash_cut($meta('s1_event_about'), 200);
+        $extra = array_filter([
+            $meta('s1_event_place') !== '' ? $t('Plats: ', 'Place: ') . $meta('s1_event_place') . '.' : '',
+            $upcoming && $meta('s1_event_deadline') !== '' ? $t('Sista anmälan: ', 'Register by: ') . $meta('s1_event_deadline') . '.' : '',
+        ]);
+        $more = trim($more . ' ' . implode(' ', $extra));
+        $image = function_exists('s1_event_image_id') ? s1_event_image_id($post->ID) : 0;
+        if (!$image && function_exists('s1_event_gallery_ids')) $image = s1_event_gallery_ids($post->ID)[0] ?? 0;
+        return $fill + [
+            's1_flash_label' => $upcoming ? ($meta('s1_event_deadline') !== '' ? $t('Anmälan öppen', 'Registration open') : $t('Kommande event', 'Upcoming event')) : 'Event',
+            's1_flash_text' => s1_flash_cut($title . ($dates !== '' ? ', ' . $dates : ''), 90),
+            's1_flash_more' => s1_flash_cut($more, 300),
+            's1_flash_button' => $t('Se eventet', 'See the event'),
+            's1_flash_image' => (int) $image,
+            's1_flash_target' => 'event',
+            's1_flash_event' => $post->ID,
+            's1_flash_event_to' => 'page',
+            's1_flash_until' => $upcoming ? $last : '',
+        ];
+    }
+
+    if ($post->post_type === 'atleter') {
+        $name = $meta('namn') !== '' ? $meta('namn') : $title;
+        $school = $meta('skola');
+        $athletes = get_page_by_path($en ? 'our-athletes' : 'vara-idrottare');
+        return $fill + [
+            's1_flash_label' => $t('Ny atlet', 'New athlete'),
+            's1_flash_text' => s1_flash_cut($name . ($school !== '' ? ' – ' . $school : '') . ($meta('sport') !== '' ? ' (' . $meta('sport') . ')' : ''), 90),
+            's1_flash_more' => s1_flash_cut($meta('bio') !== '' ? $meta('bio') : $meta('om_atleten'), 200),
+            's1_flash_button' => $t('Se våra idrottare', 'See our athletes'),
+            's1_flash_image' => (int) $meta('profilbild') ?: (int) get_post_thumbnail_id($post),
+            's1_flash_target' => $athletes ? 'page' : 'none',
+            's1_flash_page' => $athletes ? (int) $athletes->ID : '',
+        ];
+    }
+
+    // A page or an article. Development pages have their own heading, intro and top image.
+    $is_dev = $post->post_type === 'page' && get_page_template_slug($post) === 'template-development.php';
+    $heading = $is_dev ? trim($meta('s1_dev_heading_bold') . ' ' . $meta('s1_dev_heading_italic')) : '';
+    $more = $is_dev ? $meta('s1_dev_intro') : (has_excerpt($post) ? get_the_excerpt($post) : '');
+    $image = $is_dev && function_exists('s1_dev_hero_id') ? s1_dev_hero_id($post->ID) : (int) get_post_thumbnail_id($post);
+    return $fill + [
+        's1_flash_label' => $post->post_type === 'post' ? $t('Ny artikel', 'New article') : $t('Nytt', 'New'),
+        's1_flash_text' => s1_flash_cut($heading !== '' ? $heading : $title, 90),
+        's1_flash_more' => s1_flash_cut($more, 300),
+        's1_flash_button' => $post->post_type === 'post' ? $t('Läs artikeln', 'Read the article') : $t('Läs mer', 'Read more'),
+        's1_flash_image' => (int) $image,
+        's1_flash_target' => 'page',
+        's1_flash_page' => $post->ID,
+    ];
+}
+
+/** The link that opens the right start page's Flash tab, filled in from $post. */
+function s1_flash_from_url(WP_Post $post): string {
+    $start = s1_flash_source_id(s1_flash_post_lang($post));
+    return $start ? add_query_arg(['post' => $start, 'action' => 'edit', 's1_flash_from' => $post->ID], admin_url('post.php')) : '';
+}
+
+function s1_flash_from_allowed(WP_Post $post): bool {
+    if (!isset(S1_FLASH_FROM[$post->post_type]) || $post->post_status !== 'publish') return false;
+    return !in_array($post->ID, [s1_flash_source_id('sv'), s1_flash_source_id('en')], true);
+}
+
+/* The box "Flash" on events, pages, articles and athletes. */
+add_action('add_meta_boxes', function (string $post_type, $post): void {
+    if (!isset(S1_FLASH_FROM[$post_type]) || !$post instanceof WP_Post) return;
+    if (in_array($post->ID, [s1_flash_source_id('sv'), s1_flash_source_id('en')], true)) return;
+    add_meta_box('s1-flash-from', 'Flash', static function (WP_Post $post): void {
+        if ($post->post_status !== 'publish') {
+            echo '<p>Publicera först. Sedan kan du göra en flash av den här, kortet som glider in i hörnet på sajten.</p>';
+            return;
+        }
+        $lang = s1_flash_post_lang($post);
+        echo '<p>Gör ett kort i hörnet av sajten som pekar hit. Allt fylls i åt dig på ' . ($lang === 'en' ? 'Home (den engelska startsidan)' : 'Start') . ', fliken Flash. Inget visas förrän du kontrollerat och klickat på Uppdatera där.</p>';
+        echo '<p><a class="button button-primary" href="' . esc_url(s1_flash_from_url($post)) . '">' . esc_html('Gör en flash av ' . S1_FLASH_FROM[$post->post_type]) . '</a></p>';
+    }, $post_type, 'side', 'high');
+}, 10, 2);
+
+/* The same as a link in the lists (Event, Sidor, Inlägg, Atleter). */
+$s1_flash_row_action = static function (array $actions, WP_Post $post): array {
+    if (s1_flash_from_allowed($post) && current_user_can('edit_pages')) {
+        $actions['s1_flash'] = '<a href="' . esc_url(s1_flash_from_url($post)) . '">Gör flash</a>';
+    }
+    return $actions;
+};
+add_filter('post_row_actions', $s1_flash_row_action, 10, 2);
+add_filter('page_row_actions', $s1_flash_row_action, 10, 2);
+
+/** The post the Flash tab is being filled in from (?s1_flash_from=<id> on the start page), or null. */
+function s1_flash_from_post(): ?WP_Post {
+    static $from = false;
+    if ($from !== false) return $from;
+    $from = null;
+    if (!is_admin() || !isset($_GET['s1_flash_from'], $_GET['post'])) return null;
+    $post = get_post(absint($_GET['s1_flash_from']));
+    if (!$post || !s1_flash_from_allowed($post) || !current_user_can('edit_post', absint($_GET['post']))) return null;
+    if (absint($_GET['post']) !== s1_flash_source_id(s1_flash_post_lang($post))) return null;
+    return $from = $post;
+}
+
+/* Show the filled-in values in the form (only shown, nothing is saved until Uppdatera). */
+add_filter('acf/load_value', function ($value, $post_id, $field) {
+    $from = is_array($field) && strpos((string) ($field['name'] ?? ''), 's1_flash_') === 0 ? s1_flash_from_post() : null;
+    if (!$from || (int) $post_id !== absint($_GET['post'])) return $value;
+    static $fill = null;
+    $fill ??= s1_flash_prefill($from, s1_flash_post_lang($from));
+    return array_key_exists($field['name'], $fill) ? $fill[$field['name']] : $value;
+}, 20, 3);
+
+add_action('admin_notices', function (): void {
+    $from = s1_flash_from_post();
+    if (!$from) return;
+    $what = S1_FLASH_FROM[$from->post_type] ?? 'sidan';
+    echo '<div class="notice notice-info"><p><strong>Flashen är ifylld från ' . esc_html($what) . ' "' . esc_html(get_the_title($from)) . '".</strong> '
+        . 'Kontrollera texterna och bilden i fliken Flash och klicka på <strong>Uppdatera</strong> för att visa kortet på sajten. '
+        . 'Inget är sparat ännu: lämnar du sidan utan att uppdatera ändras ingenting. '
+        . '<a href="' . esc_url(get_edit_post_link($from->ID)) . '">Tillbaka</a></p></div>';
+});
+
+/* Open the Flash tab directly. */
+add_action('acf/input/admin_footer', function (): void {
+    if (!s1_flash_from_post()) return;
+    ?><script>
+    (function () {
+        const open = () => { const tab = [...document.querySelectorAll('#acf-group_s1_page_hero .acf-tab-button')].find(b => b.textContent.trim() === 'Flash'); if (tab) tab.click(); };
+        if (window.acf) acf.addAction('ready', () => setTimeout(open, 0)); else document.addEventListener('DOMContentLoaded', open);
+    })();
+    </script><?php
+});

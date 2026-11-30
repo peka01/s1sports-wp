@@ -522,6 +522,9 @@ add_filter('use_block_editor_for_post', function (bool $use, WP_Post $post): boo
 function s1_page_content_admin_post_id(): int {
     if (isset($_GET['post'])) return absint($_GET['post']);
     if (isset($_POST['post_ID'])) return absint($_POST['post_ID']);
+    // ACF's own background requests (the search in a "choose a page/event" field, validation) send
+    // the page as post_id. Without this the fields are not registered there and the search fails.
+    if (wp_doing_ajax() && isset($_POST['post_id']) && is_numeric($_POST['post_id'])) return absint($_POST['post_id']);
     return 0;
 }
 
