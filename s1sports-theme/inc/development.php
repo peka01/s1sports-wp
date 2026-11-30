@@ -466,10 +466,12 @@ function s1_development_event_dialog(array $event, int $fallback_image, string $
             . '<a class="s1d-btn s1d-btn--outline" href="' . esc_url(s1_booking_url()) . '">' . esc_html(s1_text('Ställ en fråga', 'Ask a question')) . '</a>'
             . '</div>';
     }
-    return '<dialog class="s1d-modal" id="' . esc_attr($id) . '" aria-labelledby="' . esc_attr($id) . '-title"><div class="s1d-modal__panel">'
+    // The close button sits outside the scrolling panel, so it stays in the window's corner however far the visitor scrolls.
+    return '<dialog class="s1d-modal" id="' . esc_attr($id) . '" aria-labelledby="' . esc_attr($id) . '-title">'
+        . '<form method="dialog" class="s1d-modal__close"><button class="s1d-close" type="submit" aria-label="' . esc_attr(s1_text('Stäng', 'Close')) . '">' . s1d_icon('close') . '</button></form>'
+        . '<div class="s1d-modal__panel">'
         . '<div class="s1d-modal__media">' . s1d_image((int) $image_id, 's1d-modal__img', '(max-width: 760px) 100vw, 720px')
-        . '<div class="s1d-modal__shade"></div>'
-        . '<form method="dialog"><button class="s1d-close" type="submit" aria-label="' . esc_attr(s1_text('Stäng', 'Close')) . '">' . s1d_icon('close') . '</button></form></div>'
+        . '<div class="s1d-modal__shade"></div></div>'
         . '<div class="s1d-modal__body">' . $body . '</div>'
         . '</div></dialog>';
 }

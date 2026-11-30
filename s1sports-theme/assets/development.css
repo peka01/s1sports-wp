@@ -95,14 +95,16 @@
 
 /* Event dialog */
 html.s1d-lock { overflow: hidden; }
-.s1d-modal { width: min(720px, calc(100vw - 32px)); max-width: none; max-height: calc(100vh - 40px); margin: auto; padding: 0; border: 1px solid var(--s1d-line); border-radius: 32px; background: #141414; color: #fff; overflow: hidden; }
+.s1d-modal { width: min(720px, calc(100vw - 32px)); max-width: none; max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px); margin: auto; padding: 0; border: 1px solid var(--s1d-line); border-radius: 32px; background: #141414; color: #fff; overflow: hidden; }
 .s1d-modal::backdrop { background: rgba(0,0,0,.75); }
 .s1d-modal[open] { display: flex; }
-.s1d-modal__panel { width: 100%; max-height: calc(100vh - 42px); overflow-y: auto; overscroll-behavior: contain; color-scheme: dark; scrollbar-width: thin; scrollbar-color: #4a4a4a transparent; }
+.s1d-modal__panel { width: 100%; max-height: calc(100vh - 42px); max-height: calc(100dvh - 42px); overflow-y: auto; overscroll-behavior: contain; color-scheme: dark; scrollbar-width: thin; scrollbar-color: #4a4a4a transparent; }
 .s1d-modal__media { position: relative; height: 200px; background: #191919; }
 .s1d-modal__img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 35%; display: block; }
 .s1d-modal__shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.2) 0%, #141414 100%); }
-.s1d-modal__media form { position: absolute; top: 18px; right: 18px; margin: 0; }
+/* The close button is a child of the dialog, not of the scrolling panel: always in the top right corner. */
+.s1d-modal__close { position: absolute; top: 18px; right: 18px; z-index: 2; margin: 0; }
+.s1d-modal__close .s1d-close { background: rgba(13,13,13,.85); box-shadow: 0 4px 16px rgba(0,0,0,.4); }
 .s1d-close { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border-radius: 9999px; border: 1px solid rgba(255,255,255,.6); background: rgba(13,13,13,.6); color: #fff; cursor: pointer; }
 .s1d-close:hover { background: #fff; color: #0d0d0d; }
 .s1d-modal__body { position: relative; margin-top: -40px; padding: 0 36px 36px; display: flex; flex-direction: column; gap: 24px; font-size: 15px; line-height: 24px; font-weight: 300; }
@@ -157,7 +159,10 @@ html.s1d-lock { overflow: hidden; }
   .s1d-row__go { display: none; }
   .s1d-gallery__nav { width: 40px; height: 40px; margin-top: -20px; }
   .s1d-gallery__thumbs .swiper-slide.s1d-gallery__thumb { width: 64px; height: 46px; }
-  .s1d-modal { width: calc(100vw - 16px); border-radius: 24px; }
+  /* Phones: the visible height (dvh: without Safari's address bar) and the notch / home bar areas. */
+  .s1d-modal { width: calc(100vw - 16px); border-radius: 24px; max-height: calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); margin-top: max(8px, env(safe-area-inset-top)); margin-bottom: max(8px, env(safe-area-inset-bottom)); }
+  .s1d-modal__panel { max-height: calc(100dvh - 18px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+  .s1d-modal__close { top: 12px; right: 12px; }
   .s1d-modal__body { padding: 0 22px 24px; }
   .s1d-modal__actions .s1d-btn { flex: 1 1 100%; }
 }

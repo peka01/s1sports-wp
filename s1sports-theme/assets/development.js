@@ -50,33 +50,53 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   let opener = null;
+  // Keep the page behind still while a window is open. iPhone Safari ignores overflow:hidden on the page,
+  // so the body is pinned in place and the scroll position restored on close.
+  let lockedAt = 0;
+  const lock = () => {
+    lockedAt = window.scrollY;
+    document.documentElement.classList.add('s1d-lock');
+    Object.assign(document.body.style, { position: 'fixed', top: -lockedAt + 'px', left: '0', right: '0', width: '100%' });
+  };
+  const unlock = () => {
+    document.documentElement.classList.remove('s1d-lock');
+    ['position', 'top', 'left', 'right', 'width'].forEach((prop) => document.body.style.removeProperty(prop));
+    window.scrollTo({ top: lockedAt, behavior: 'instant' });
+  };
+  const openDialog = (dialog, trigger) => {
+    if (!dialog || typeof dialog.showModal !== 'function' || dialog.open) return;
+    opener = trigger || null;
+    lock();
+    dialog.showModal();
+    const panel = dialog.querySelector('.s1d-modal__panel');
+    if (panel) panel.scrollTop = 0;
+    dialog.querySelectorAll('[data-s1d-gallery]').forEach(startGallery);
+  };
   document.addEventListener('click', (event) => {
     const trigger = event.target.closest('[data-s1d-open]');
     if (!trigger) return;
-    const dialog = document.getElementById(trigger.dataset.s1dOpen);
-    if (!dialog || typeof dialog.showModal !== 'function') return;
-    opener = trigger;
-    dialog.showModal();
-    document.documentElement.classList.add('s1d-lock');
-    dialog.querySelectorAll('[data-s1d-gallery]').forEach(startGallery);
+    openDialog(document.getElementById(trigger.dataset.s1dOpen), trigger);
   });
   // A link to the page with #s1d-event-<id> (for example from the flash card) opens that event's window directly.
-  const fromHash = /^#s1d-event-\d+$/.test(location.hash) ? document.getElementById(location.hash.slice(1)) : null;
-  if (fromHash && fromHash.tagName === 'DIALOG' && typeof fromHash.showModal === 'function') {
-    const row = document.querySelector('[data-s1d-open="' + fromHash.id + '"]');
+  const openFromHash = () => {
+    if (!/^#s1d-event-\d+$/.test(location.hash)) return;
+    const dialog = document.getElementById(location.hash.slice(1));
+    if (!dialog || dialog.tagName !== 'DIALOG') return;
+    const row = document.querySelector('[data-s1d-open="' + dialog.id + '"]');
     // A previous event is hidden under "Kommande": show all so the row is there behind the window.
     if (row?.closest('[data-s1d-status]')?.hidden && events) events.querySelector('[data-s1d-filter="all"]')?.click();
     row?.closest('[data-s1d-status]')?.scrollIntoView({ block: 'center' });
-    fromHash.showModal();
-    document.documentElement.classList.add('s1d-lock');
-    fromHash.querySelectorAll('[data-s1d-gallery]').forEach(startGallery);
-    opener = row;
-  }
+    // Drop the #… so the browser does not scroll to it again, and a reload does not reopen the window.
+    history.replaceState(null, '', location.pathname + location.search);
+    openDialog(dialog, row);
+  };
+  openFromHash();
+  window.addEventListener('hashchange', openFromHash);
   document.querySelectorAll('dialog.s1d-modal').forEach((dialog) => {
     dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
     dialog.addEventListener('close', () => {
-      document.documentElement.classList.remove('s1d-lock');
-      if (opener) opener.focus();
+      unlock();
+      if (opener) opener.focus({ preventScroll: true });
       opener = null;
     });
   });
