@@ -64,6 +64,9 @@ add_action('acf/init', function (): void {
                 'choices' => s1_dev_sports(), 'return_format' => 'value'],
             ['key' => 'field_s1_dev_list_bold', 'label' => 'Rubrik ovanför eventen – fet del', 'name' => 's1_dev_list_bold', 'type' => 'text', 'placeholder' => 'Turneringar', 'wrapper' => $half],
             ['key' => 'field_s1_dev_list_italic', 'label' => 'Rubrik ovanför eventen – kursiv del', 'name' => 's1_dev_list_italic', 'type' => 'text', 'placeholder' => '& läger', 'wrapper' => $half],
+            ['key' => 'field_s1_dev_quotes_bold', 'label' => 'Rubrik ovanför omdömena – fet del', 'name' => 's1_dev_quotes_bold', 'type' => 'text', 'placeholder' => 'Vad deltagarna', 'wrapper' => $half,
+                'instructions' => 'Omdömena skrivs in på varje event, under fliken Efter eventet. Sektionen visas när minst ett event har ett omdöme.'],
+            ['key' => 'field_s1_dev_quotes_italic', 'label' => 'Rubrik ovanför omdömena – kursiv del', 'name' => 's1_dev_quotes_italic', 'type' => 'text', 'placeholder' => 'säger', 'wrapper' => $half],
 
             ['key' => 'field_s1_dev_tab_cta', 'label' => '3. Avslutning', 'type' => 'tab'],
             ['key' => 'field_s1_dev_cta_image', 'label' => 'Bakgrundsbild', 'name' => 's1_dev_cta_image', 'instructions' => 'Bilden bakom rutan längst ner. Lämna tomt för att använda toppbilden.'] + $image,
@@ -340,6 +343,8 @@ function s1_development_main(int $post_id): string {
     }
     $out .= '</div></section>';
 
+    $out .= s1_development_quotes($post_id, $events);
+
     foreach ($events as $event) $out .= s1_development_event_dialog($event, $hero_id, $sport_name);
 
     $out .= '<section class="s1d-cta-wrap"><div class="s1d-wrap"><div class="s1d-cta">'
@@ -353,6 +358,33 @@ function s1_development_main(int $post_id): string {
         . '</div></div></section>';
 
     return $out . '</main>';
+}
+
+/** One participant quote: the text, then the name (and optionally which event it is from). */
+function s1d_quote(array $quote, string $source = ''): string {
+    $cite = esc_html($quote['name']);
+    if ($source !== '') $cite .= ($cite !== '' ? '<span class="s1d-quote__sep" aria-hidden="true"> · </span>' : '') . $source;
+    return '<figure class="s1d-quote">'
+        . '<span class="s1d-quote__mark" aria-hidden="true">&ldquo;</span>'
+        . '<blockquote>' . s1d_paragraphs($quote['text']) . '</blockquote>'
+        . ($cite !== '' ? '<figcaption>' . $cite . '</figcaption>' : '')
+        . '</figure>';
+}
+
+/** "Vad deltagarna säger": the quotes from all of this sport's events, newest event first, each linking to its event. */
+function s1_development_quotes(int $post_id, array $events): string {
+    $items = '';
+    $with_quotes = array_filter($events, static fn(array $e): bool => !empty($e['quotes']));
+    usort($with_quotes, static fn(array $a, array $b): int => strcmp($b['start'], $a['start']));
+    foreach ($with_quotes as $event) {
+        $source = '<button type="button" class="s1d-quote__event" data-s1d-open="s1d-event-' . (int) $event['id'] . '" aria-haspopup="dialog">' . esc_html($event['title']) . '</button>';
+        foreach ($event['quotes'] as $quote) $items .= s1d_quote($quote, $source);
+    }
+    if ($items === '') return '';
+    return '<section class="s1d-quotes"><div class="s1d-wrap">'
+        . s1d_heading('h2', s1_dev_meta($post_id, 's1_dev_quotes_bold', s1_text('Vad deltagarna', 'What participants')), s1_dev_meta($post_id, 's1_dev_quotes_italic', s1_text('säger', 'say')), ' class="s1d-h2"')
+        . '<div class="s1d-quotes__grid">' . $items . '</div>'
+        . '</div></section>';
 }
 
 /** Slideshow of an event's photos (Swiper, started by development.js when the dialog opens). */
@@ -450,6 +482,10 @@ function s1_development_event_dialog(array $event, int $fallback_image, string $
     if ($event['past']) {
         if ($event['result'] !== '') {
             $body .= '<div class="s1d-modal__section"><h3>' . esc_html(s1_text('Resultat och höjdpunkter', 'Results and highlights')) . '</h3>' . s1d_paragraphs($event['result']) . '</div>';
+        }
+        if (!empty($event['quotes'])) {
+            $body .= '<div class="s1d-modal__section"><h3>' . esc_html(s1_text('Vad deltagarna säger', 'What participants say')) . '</h3><div class="s1d-modal__quotes">'
+                . implode('', array_map('s1d_quote', $event['quotes'])) . '</div></div>';
         }
         $body .= $gallery;
         $body .= '<div class="s1d-modal__note"><p>' . esc_html(s1_text('Det här eventet har redan varit. Vill du vara med nästa gång?', 'This event has already taken place. Want to join next time?')) . '</p>'

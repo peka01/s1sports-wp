@@ -20,6 +20,14 @@
     <custom-field action="translate">s1_event_about</custom-field>
     <custom-field action="translate">s1_event_includes</custom-field>
     <custom-field action="translate">s1_event_result</custom-field>
+    <custom-field action="translate">s1_event_quote_1_text</custom-field>
+    <custom-field action="translate">s1_event_quote_1_name</custom-field>
+    <custom-field action="translate">s1_event_quote_2_text</custom-field>
+    <custom-field action="translate">s1_event_quote_2_name</custom-field>
+    <custom-field action="translate">s1_event_quote_3_text</custom-field>
+    <custom-field action="translate">s1_event_quote_3_name</custom-field>
+    <custom-field action="translate">s1_event_quote_4_text</custom-field>
+    <custom-field action="translate">s1_event_quote_4_name</custom-field>
     <custom-field action="copy">s1_event_image</custom-field>
     <custom-field action="copy">s1_event_gallery</custom-field>
     <custom-field action="translate">s1_event_gallery_title</custom-field>

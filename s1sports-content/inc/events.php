@@ -105,6 +105,16 @@ add_action('acf/init', function (): void {
             ['key' => 'field_s1_event_tab_after', 'label' => '3. Efter eventet', 'type' => 'tab'],
             ['key' => 'field_s1_event_result', 'label' => 'Resultat och höjdpunkter', 'name' => 's1_event_result', 'rows' => 5,
                 'instructions' => 'Visas i rutan när eventet har varit. Lägg gärna till bilder från eventet under fliken Bilder.'] + $text,
+            ['key' => 'field_s1_event_quotes_help', 'label' => 'Vad deltagarna säger', 'type' => 'message',
+                'message' => 'Omdömen från deltagarna. De visas i rutan när eventet har varit, och samlade under rubriken "Vad deltagarna säger" på Development-sidan för sporten. Lämna tomt det som inte behövs.'],
+            ['key' => 'field_s1_event_quote_1_text', 'label' => 'Omdöme 1', 'name' => 's1_event_quote_1_text', 'rows' => 3, 'wrapper' => ['width' => '70']] + $text,
+            ['key' => 'field_s1_event_quote_1_name', 'label' => 'Namn', 'name' => 's1_event_quote_1_name', 'type' => 'text', 'placeholder' => 'Kalle', 'wrapper' => ['width' => '30']],
+            ['key' => 'field_s1_event_quote_2_text', 'label' => 'Omdöme 2', 'name' => 's1_event_quote_2_text', 'rows' => 3, 'wrapper' => ['width' => '70']] + $text,
+            ['key' => 'field_s1_event_quote_2_name', 'label' => 'Namn', 'name' => 's1_event_quote_2_name', 'type' => 'text', 'placeholder' => 'Kalle', 'wrapper' => ['width' => '30']],
+            ['key' => 'field_s1_event_quote_3_text', 'label' => 'Omdöme 3', 'name' => 's1_event_quote_3_text', 'rows' => 3, 'wrapper' => ['width' => '70']] + $text,
+            ['key' => 'field_s1_event_quote_3_name', 'label' => 'Namn', 'name' => 's1_event_quote_3_name', 'type' => 'text', 'placeholder' => 'Kalle', 'wrapper' => ['width' => '30']],
+            ['key' => 'field_s1_event_quote_4_text', 'label' => 'Omdöme 4', 'name' => 's1_event_quote_4_text', 'rows' => 3, 'wrapper' => ['width' => '70']] + $text,
+            ['key' => 'field_s1_event_quote_4_name', 'label' => 'Namn', 'name' => 's1_event_quote_4_name', 'type' => 'text', 'placeholder' => 'Kalle', 'wrapper' => ['width' => '30']],
 
             ['key' => 'field_s1_event_tab_photos', 'label' => '4. Bilder', 'type' => 'tab'],
             ['key' => 'field_s1_event_gallery_title', 'label' => 'Rubrik för bilderna', 'name' => 's1_event_gallery_title', 'type' => 'text',
@@ -210,6 +220,7 @@ function s1_get_events(string $sport): array {
             'about' => s1_event_meta($id, 's1_event_about'),
             'includes' => $includes,
             'result' => s1_event_meta($id, 's1_event_result'),
+            'quotes' => s1_event_quotes($id),
             'image_id' => s1_event_image_id($id),
             'gallery' => s1_event_gallery_ids($id),
             'gallery_title' => s1_event_meta($id, 's1_event_gallery_title'),
@@ -222,6 +233,17 @@ function s1_get_events(string $sport): array {
         return $a['past'] ? -$order : $order;
     });
     return $events;
+}
+
+/** Participant quotes on an event (up to four text + name pairs), skipping empty ones. */
+const S1_EVENT_QUOTES = 4;
+function s1_event_quotes(int $post_id): array {
+    $quotes = [];
+    for ($i = 1; $i <= S1_EVENT_QUOTES; $i++) {
+        $text = s1_event_meta($post_id, "s1_event_quote_{$i}_text");
+        if ($text !== '') $quotes[] = ['text' => $text, 'name' => s1_event_meta($post_id, "s1_event_quote_{$i}_name")];
+    }
+    return $quotes;
 }
 
 /*
