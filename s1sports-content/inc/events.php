@@ -40,11 +40,36 @@ add_action('init', function (): void {
         'publicly_queryable' => false,
         'has_archive' => false,
         'rewrite' => false,
-        'show_in_rest' => false,
-        'supports' => ['title', 'thumbnail'],
+        // In the REST API (/wp/v2/s1_event) so events can be read and edited with scripts/wp.mjs.
+        // Without 'editor' support wp-admin keeps the classic form.
+        'show_in_rest' => true,
+        'rest_base' => 's1_event',
+        'supports' => ['title', 'thumbnail', 'custom-fields'],
         'menu_icon' => 'dashicons-calendar-alt',
         'menu_position' => 21,
     ]);
+});
+
+/*
+ * Every event field as post meta in the REST API (the "meta" object), all stored as strings like ACF does:
+ * dates Ymd, images an attachment ID, the gallery comma-separated IDs. Only users who may edit the event can change them.
+ */
+add_action('init', function (): void {
+    foreach (s1_event_fields() as $field) {
+        if (empty($field['name'])) continue;
+        register_post_meta('s1_event', $field['name'], [
+            'type' => 'string',
+            'single' => true,
+            'default' => '',
+            'show_in_rest' => true,
+            'auth_callback' => static fn($allowed, $key, $post_id): bool => current_user_can('edit_post', (int) $post_id),
+        ]);
+    }
+}, 20);
+
+// 'custom-fields' support is only for the REST API: keep WordPress's raw "Anpassade fält" box out of the event form.
+add_action('add_meta_boxes_s1_event', function (): void {
+    remove_meta_box('postcustom', 's1_event', 'normal');
 });
 
 add_filter('enter_title_here', function (string $text, WP_Post $post): string {
@@ -61,17 +86,12 @@ add_action('acf/include_field_types', function (): void {
  * opens when they click, then the photos, then what is added after the event.
  * The event name is the title field above the form.
  */
-add_action('acf/init', function (): void {
-    if (!function_exists('acf_add_local_field_group')) return;
+/** The event form's fields, in form order. Also the list of meta keys the REST API exposes. */
+function s1_event_fields(): array {
     $half = ['width' => '50'];
     $date = ['type' => 'date_picker', 'display_format' => 'Y-m-d', 'return_format' => 'Ymd', 'first_day' => 1, 'wrapper' => $half];
     $text = ['type' => 'textarea', 'new_lines' => ''];
-    acf_add_local_field_group([
-        'key' => 'group_s1_event',
-        'title' => 'Eventet',
-        // ACF Multilingual "Expert" mode: each field says whether it is translated or copied (see s1_wpml_field_prefs).
-        'acfml_field_group_mode' => 'advanced',
-        'fields' => s1_wpml_field_prefs([
+    return [
             ['key' => 'field_s1_event_tab_card', 'label' => '1. Listan', 'type' => 'tab'],
             ['key' => 'field_s1_event_card_help', 'label' => '', 'type' => 'message',
                 'message' => 'Det här visas på eventets rad i listan. Eventets namn skriver du i titelfältet ovanför.'],
@@ -121,7 +141,17 @@ add_action('acf/init', function (): void {
                 'instructions' => 'Lämna tomt för "Bilder från eventet" (tidigare event) eller "Bilder" (kommande).', 'placeholder' => 'Om arenan'],
             ['key' => 'field_s1_event_gallery', 'label' => 'Bildspel', 'name' => 's1_event_gallery', 'type' => 's1_gallery',
                 'instructions' => 'Visas som bildspel i rutan. Lägg till bilder på banan eller arenan inför eventet, och bilder från eventet efteråt. Dra för att ändra ordning. Bildtexten hämtas från mediabiblioteket.'],
-        ], ['s1_event_sport', 's1_event_start', 's1_event_end', 's1_event_image', 's1_event_gallery']),
+    ];
+}
+
+add_action('acf/init', function (): void {
+    if (!function_exists('acf_add_local_field_group')) return;
+    acf_add_local_field_group([
+        'key' => 'group_s1_event',
+        'title' => 'Eventet',
+        // ACF Multilingual "Expert" mode: each field says whether it is translated or copied (see s1_wpml_field_prefs).
+        'acfml_field_group_mode' => 'advanced',
+        'fields' => s1_wpml_field_prefs(s1_event_fields(), ['s1_event_sport', 's1_event_start', 's1_event_end', 's1_event_image', 's1_event_gallery']),
         'location' => [[['param' => 'post_type', 'operator' => '==', 'value' => 's1_event']]],
         'position' => 'acf_after_title',
         'style' => 'default',

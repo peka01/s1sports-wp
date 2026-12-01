@@ -17,7 +17,7 @@ Read `AGENTS.md` before changing code; its rules apply here too.
 - Athletes (`atleter` post type), media and the Artiklar/Articles pages: live WordPress data, editable in wp-admin or with `scripts/wp.mjs`.
 - Live athlete ACF fields are `namn`, `sport`, `skola`, `bio`, `profilbild`, `om_atleten` (field group "Atleter", created in wp-admin, not in code), plus `s1_featured` and `s1_display_order` from the plugin. The READMEs' `s1_sport`/`s1_college` names are out of date.
 - The editor (Emma) works only in wp-admin. New features should be editable there.
-- Events (`s1_event` post type and its ACF fields) live in `s1sports-content/inc/events.php`. The Development Golf/Tennis pages are pages using the theme template `template-development.php`; their rendering, the Golf/Tennis cards on Juniorutveckling and the page fields are in `s1sports-theme/inc/development.php`, styled by `assets/development.css` and `assets/development.js`.
+- Events (`s1_event` post type and its ACF fields) live in `s1sports-content/inc/events.php`. Since plugin 0.11.1 events are in the REST API at `/wp/v2/s1_event` (`--en` for the English copies), with every field in `meta` as a string (dates `Ymd`, images an attachment ID, the gallery comma-separated IDs); participant quotes are `s1_event_quote_1_text`/`_name` … `_4_`. The Development Golf/Tennis pages are pages using the theme template `template-development.php`; their rendering, the Golf/Tennis cards on Juniorutveckling and the page fields are in `s1sports-theme/inc/development.php`, styled by `assets/development.css` and `assets/development.js`.
 
 ## Local testing
 
@@ -57,3 +57,4 @@ Use the cloud environment **s1sports-wp**: its network allows s1sports.se and s1
 
     node scripts/wp.mjs check
     node scripts/wp.mjs GET "/wp/v2/atleter?per_page=100&_fields=id,slug,title,acf"
+    node scripts/wp.mjs GET "/wp/v2/s1_event?per_page=100&context=edit&_fields=id,title,status,meta"
