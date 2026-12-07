@@ -102,6 +102,7 @@ add_action('acf/init', function () {
         ]],
         'location' => [[['param' => 'post_type', 'operator' => '==', 'value' => 'atleter']]],
         'position' => 'side',
+        'show_in_rest' => 1,
         'style' => 'default',
         'active' => true,
     ]);
