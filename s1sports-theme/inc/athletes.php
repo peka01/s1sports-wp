@@ -64,7 +64,8 @@ function s1_athlete_card(WP_Post $post, bool $slide): string {
     $wrapper = $slide ? '<article class="bde-loop-item ee-post swiper-slide"' . $data . '>' : '<div class="athlete-card-wrapper"' . $data . '>';
     $end = $slide ? '</article>' : '</div>';
     $style = $image ? ' style="background-image:url(' . esc_url($image) . ')"' : '';
-    return $wrapper . '<div class="bde-div flip-card bde-div-62-104"><div id="flip-card__inner" class="bde-div bde-div-62-105"><div class="bde-div bde-div-62-106"' . $style . '><h3 class="bde-heading bde-heading-62-119">' . esc_html($name) . '</h3><div class="bde-text bde-text-62-108">' . esc_html($sport) . '</div></div><div class="bde-div bde-div-62-107"><div class="bde-text bde-text-62-109">' . esc_html($name) . '</div><div class="bde-text bde-text-62-110">' . esc_html($college) . '</div><div class="bde-text bde-text-62-120"></div></div></div></div>' . $end;
+    $flag = s1_flag_svg(s1_athlete_country($post->ID));
+    return $wrapper . '<div class="bde-div flip-card bde-div-62-104"><div id="flip-card__inner" class="bde-div bde-div-62-105"><div class="bde-div bde-div-62-106"' . $style . '>' . $flag . '<h3class="bde-heading bde-heading-62-119">' . esc_html($name) . '</h3><div class="bde-text bde-text-62-108">' . esc_html($sport) . '</div></div><div class="bde-div bde-div-62-107"><div class="bde-text bde-text-62-109">' . esc_html($name) . '</div><div class="bde-text bde-text-62-110">' . esc_html($college) . '</div><div class="bde-text bde-text-62-120"></div></div></div></div>' . $end;
 }
 
 function s1_render_dynamic_athletes(string $html): string {

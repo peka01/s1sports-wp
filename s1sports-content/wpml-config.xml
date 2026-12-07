@@ -8,6 +8,7 @@
     <custom-field action="translate">s1_college</custom-field>
     <custom-field action="copy">s1_featured</custom-field>
     <custom-field action="copy">s1_display_order</custom-field>
+    <custom-field action="copy">s1_country</custom-field>
     <custom-field action="copy">s1_event_sport</custom-field>
     <custom-field action="copy">s1_event_start</custom-field>
     <custom-field action="copy">s1_event_end</custom-field>

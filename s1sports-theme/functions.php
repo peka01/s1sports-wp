@@ -2,6 +2,7 @@
 defined('ABSPATH') || exit;
 require_once get_template_directory() . '/inc/snapshot.php';
 require_once get_template_directory() . '/inc/athletes.php';
+require_once get_template_directory() . '/inc/flags.php';
 require_once get_template_directory() . '/inc/development.php';
 require_once get_template_directory() . '/inc/page-content.php';
 require_once get_template_directory() . '/inc/team.php';
