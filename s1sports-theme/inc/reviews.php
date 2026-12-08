@@ -98,7 +98,8 @@ function s1_review_fields(array $entry, string $prefix, int $post_id): array {
                 . 'Skriv texten utan citattecken, de läggs till automatiskt. Tom rad ger nytt stycke.'
                 . '<br>Fotot visas bredvid texten på datorn och ovanför den på mobilen. Både stående och liggande foton fungerar; ansiktet bör vara mitt i bilden.'
                 . '<br>Fotot följer med till den engelska sidan. Texten skrivs för sig på den engelska sidan.'
-                . ($url ? ' <a href="' . esc_url($url) . '" target="_blank" rel="noopener">Visa sidan</a>' : '')],
+                . ($url ? ' <a href="' . esc_url($url) . '" target="_blank" rel="noopener">Visa sidan</a> ·' : '')
+                . ' <a href="' . esc_url(admin_url('admin.php?page=s1-guide#omdomen')) . '" target="_blank" rel="noopener">Instruktioner för omdömen</a>'],
         ['key' => $prefix . 's1_reviews_heading_b', 'name' => 's1_reviews_heading_b', 'label' => 'Rubrik, fet del', 'type' => 'text',
             'placeholder' => $en ? 'What our athletes' : 'Vad våra atleter', 'wrapper' => ['width' => '50'], 'wpml_cf_preferences' => 2],
         ['key' => $prefix . 's1_reviews_heading_i', 'name' => 's1_reviews_heading_i', 'label' => 'Rubrik, kursiv del', 'type' => 'text',
