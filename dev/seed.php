@@ -68,7 +68,24 @@ foreach ([
     'pro-consulting' => 'Professional guidance', 'our-services' => 'Our services', 'our-athletes' => 'Our athletes',
     'contact' => 'Contact', 'college-recruiting' => 'College recruiting', 'book-a-meeting' => 'Book a meeting',
 ] as $slug => $title) {
-    s1dev_page($title, $slug);
+    $page = s1dev_page($title, $slug);
+    // Reviews under "Idrotta på college": one with a photo on the Swedish page, two on the English page.
+    if ($slug === 'college-rekrytering') {
+        update_post_meta($page, 's1_review_1_text', 'Att ta hjälp av Simon och S1 är det bästa beslutet vi kunnat ta inför collegeresan. Från dag ett har Simon funnits där med tydliga svar, stort engagemang och en otrolig fingertoppskänsla, inte minst när han organiserade vårt besök i USA in i minsta detalj. Nu är kontraktet signerat med University of Tulsa, och jag rekommenderar S1 varmt till alla idrottare som vill förverkliga sin collegedröm!');
+        update_post_meta($page, 's1_review_1_name', 'Testnamn Testsson');
+        update_post_meta($page, 's1_review_1_role', 'Golf · University of Tulsa');
+        update_post_meta($page, 's1_review_1_image', $img['golf1']);
+    }
+    if ($slug === 'college-recruiting') {
+        update_post_meta($page, 's1_review_1_text', 'Choosing Simon and S1 was the best decision we could have made for the college journey. From day one Simon was there with clear answers, great commitment and an incredible touch, not least when he organised our visit to the US down to the smallest detail. The contract with the University of Tulsa is now signed, and I warmly recommend S1 to every athlete who wants to make their college dream come true!');
+        update_post_meta($page, 's1_review_1_name', 'Test Name');
+        update_post_meta($page, 's1_review_1_role', 'Golf · University of Tulsa');
+        update_post_meta($page, 's1_review_1_image', $img['golf1']);
+        update_post_meta($page, 's1_review_2_text', "A second test review without a photo.
+
+It has two paragraphs.");
+        update_post_meta($page, 's1_review_2_name', 'Second Tester');
+    }
 }
 
 $golf = s1dev_page('Development Golf', 'development-golf', [

@@ -583,6 +583,7 @@ function s1_page_content_fields(array $entry): array {
     // The flash (the card in the corner, stored on the start page) gets the first tab, so it is easy to find.
     if (function_exists('s1_flash_fields')) array_splice($fields, 1, 0, s1_flash_fields($entry, $prefix, s1_page_content_admin_post_id()));
     if (function_exists('s1_team_fields')) $fields = array_merge($fields, s1_team_fields($entry, $prefix, s1_page_content_admin_post_id()));
+    if (function_exists('s1_review_fields')) $fields = array_merge($fields, s1_review_fields($entry, $prefix, s1_page_content_admin_post_id()));
     return $fields;
 }
 
