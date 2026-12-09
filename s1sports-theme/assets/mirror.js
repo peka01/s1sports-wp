@@ -175,9 +175,9 @@ document.addEventListener('DOMContentLoaded', () => {
         more.textContent = open ? more.dataset.less : label;
         if (!open && card.getBoundingClientRect().top < 0) card.scrollIntoView({ block: 'start', behavior: 'smooth' });
       });
-      // A click in a cut-off text opens it too (not when the visitor is selecting text).
+      // A click in a cut-off text opens it, a click in an opened one closes it again (not when the visitor is selecting text).
       card.querySelector('blockquote')?.addEventListener('click', () => {
-        if (card.classList.contains('is-clamped') && !String(window.getSelection?.() || '')) more.click();
+        if (card.matches('.is-clamped, .is-open') && !String(window.getSelection?.() || '')) more.click();
       });
     });
     arrows.forEach(arrow => arrow.addEventListener('click', () => {
