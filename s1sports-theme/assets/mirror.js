@@ -175,6 +175,10 @@ document.addEventListener('DOMContentLoaded', () => {
         more.textContent = open ? more.dataset.less : label;
         if (!open && card.getBoundingClientRect().top < 0) card.scrollIntoView({ block: 'start', behavior: 'smooth' });
       });
+      // A click in a cut-off text opens it too (not when the visitor is selecting text).
+      card.querySelector('blockquote')?.addEventListener('click', () => {
+        if (card.classList.contains('is-clamped') && !String(window.getSelection?.() || '')) more.click();
+      });
     });
     arrows.forEach(arrow => arrow.addEventListener('click', () => {
       const step = (cards[0]?.offsetWidth || grid.clientWidth) + parseFloat(getComputedStyle(grid).columnGap || '0');
