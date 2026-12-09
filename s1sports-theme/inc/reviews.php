@@ -4,6 +4,8 @@
  * "Idrotta på college". Editors fill them in on the tab "Omdömen" of the page in wp-admin:
  * text, name, a short line under the name and a photo per review, up to S1_REVIEW_SLOTS.
  * A review without text is not shown; with no reviews the section is left out.
+ * Two or more reviews sit in a row that scrolls sideways (arrows on the desktop, swipe on a phone);
+ * a long text is cut at a fixed height with a "Läs mer"/"Read more" button (assets/mirror.js).
  *
  * Meta: s1_reviews_heading_b/_i, s1_review_<n>_show/_text/_name/_role/_image (n = 1..6).
  * Images are copied to the English page by WPML; the texts are per language.
@@ -61,7 +63,9 @@ function s1_review_card(array $review): string {
     }
     return '<figure class="s1-review' . ($url ? ' s1-review--photo' : '') . '">' . $photo
         . '<div class="s1-review__body"><span class="s1-review__mark" aria-hidden="true">&ldquo;</span>'
-        . '<blockquote>' . s1_review_paragraphs($review['text']) . '</blockquote>' . $cite . '</div></figure>';
+        . '<blockquote>' . s1_review_paragraphs($review['text']) . '</blockquote>'
+        . '<button type="button" class="s1-review__more" aria-expanded="false" hidden data-less="' . esc_attr(s1_text('Visa mindre', 'Show less')) . '">'
+        . esc_html(s1_text('Läs mer', 'Read more')) . '</button>' . $cite . '</div></figure>';
 }
 
 /** Put the reviews section right after the "Idrotta på college" section. */
@@ -77,10 +81,17 @@ function s1_apply_page_reviews(string $html, int $post_id, array $entry): string
 
     $bold = s1_review_meta($post_id, 's1_reviews_heading_b') ?: s1_text('Vad våra atleter', 'What our athletes');
     $italic = s1_review_meta($post_id, 's1_reviews_heading_i') ?: s1_text('säger', 'say');
-    $out = '<section class="bde-section s1-reviews" aria-label="' . esc_attr(trim($bold . ' ' . $italic)) . '"><div class="section-container">'
+    $out = '<section class="bde-section s1-reviews" aria-label="' . esc_attr(trim($bold . ' ' . $italic)) . '"><div class="section-container"><div class="s1-reviews__head">'
         . '<h2 class="' . esc_attr($heading_class) . 'bde-dual-heading s1-reviews__heading"> <span data-style="primary" class="dual-heading--primary">' . esc_html($bold) . '</span> '
-        . '<span data-style="secondary" class="dual-heading--secondary">' . esc_html($italic) . '</span> </h2>'
-        . '<div class="s1-reviews__grid s1-reviews__grid--' . min(count($reviews), 3) . '">' . implode('', array_map('s1_review_card', $reviews)) . '</div>'
+        . '<span data-style="secondary" class="dual-heading--secondary">' . esc_html($italic) . '</span> </h2>';
+    $count = count($reviews);
+    if ($count > 1) {
+        $out .= '<div class="s1-reviews__nav" hidden>'
+            . '<button type="button" class="s1-reviews__arrow" data-dir="-1" aria-label="' . esc_attr(s1_text('Föregående omdöme', 'Previous review')) . '">&#8249;</button>'
+            . '<button type="button" class="s1-reviews__arrow" data-dir="1" aria-label="' . esc_attr(s1_text('Nästa omdöme', 'Next review')) . '">&#8250;</button></div>';
+    }
+    $out .= '</div>'
+        . '<div class="s1-reviews__grid s1-reviews__grid--' . min($count, 3) . '"' . ($count > 1 ? ' tabindex="0"' : '') . '>' . implode('', array_map('s1_review_card', $reviews)) . '</div>'
         . '</div></section>';
     $after = $close + strlen('</section>');
     return substr_replace($html, $out, $after, 0);

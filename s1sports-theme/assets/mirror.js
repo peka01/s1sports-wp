@@ -132,6 +132,60 @@ document.addEventListener('DOMContentLoaded', () => {
       } finally { if (button) button.disabled = false; }
     });
   });
+  // College-rekrytering: reviews. A long text is cut with "Läs mer"; two or more reviews scroll sideways, with arrows on the desktop.
+  document.querySelectorAll('.s1-reviews').forEach(section => {
+    const grid = section.querySelector('.s1-reviews__grid');
+    if (!grid) return;
+    const cards = [...grid.querySelectorAll('.s1-review')];
+    const nav = section.querySelector('.s1-reviews__nav');
+    const arrows = nav ? [...nav.querySelectorAll('.s1-reviews__arrow')] : [];
+    const row = !grid.classList.contains('s1-reviews__grid--1');
+    const updateArrows = () => {
+      if (!nav) return;
+      const max = grid.scrollWidth - grid.clientWidth;
+      nav.hidden = max < 2;
+      arrows.forEach(arrow => { arrow.disabled = arrow.dataset.dir === '-1' ? grid.scrollLeft < 2 : grid.scrollLeft > max - 2; });
+    };
+    // Closed cards in the row share one height, so the names line up; an opened card grows on its own.
+    const layout = () => {
+      cards.forEach(card => {
+        const more = card.querySelector('.s1-review__more');
+        const quote = card.querySelector('blockquote');
+        if (!more || !quote || card.classList.contains('is-open')) return;
+        const clamped = quote.scrollHeight > quote.clientHeight + 2;
+        card.classList.toggle('is-clamped', clamped);
+        more.hidden = !clamped;
+      });
+      if (row) {
+        cards.forEach(card => { card.style.minHeight = ''; });
+        const height = Math.max(0, ...cards.filter(card => !card.classList.contains('is-open')).map(card => card.offsetHeight));
+        cards.forEach(card => { card.style.minHeight = height + 'px'; });
+      }
+      updateArrows();
+    };
+    cards.forEach(card => {
+      const more = card.querySelector('.s1-review__more');
+      if (!more) return;
+      const label = more.textContent;
+      more.addEventListener('click', () => {
+        const open = !card.classList.contains('is-open');
+        card.classList.toggle('is-open', open);
+        card.classList.toggle('is-clamped', !open);
+        more.setAttribute('aria-expanded', String(open));
+        more.textContent = open ? more.dataset.less : label;
+        if (!open && card.getBoundingClientRect().top < 0) card.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      });
+    });
+    arrows.forEach(arrow => arrow.addEventListener('click', () => {
+      const step = (cards[0]?.offsetWidth || grid.clientWidth) + parseFloat(getComputedStyle(grid).columnGap || '0');
+      grid.scrollBy({ left: Number(arrow.dataset.dir) * step, behavior: 'smooth' });
+    }));
+    grid.addEventListener('scroll', updateArrows, { passive: true });
+    window.addEventListener('resize', layout);
+    window.addEventListener('load', layout);
+    grid.querySelectorAll('img').forEach(img => { if (!img.complete) img.addEventListener('load', layout, { once: true }); });
+    layout();
+  });
   // Våra idrottare: filter on sport (buttons) and on year to the USA / signed (dropdown) together.
   const athleteFilter = document.querySelector('#s1a-filter');
   const athleteGrid = document.querySelector('#my-ajax-loop');
