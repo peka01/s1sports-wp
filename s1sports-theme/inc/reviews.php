@@ -7,7 +7,8 @@
  * Two or more reviews sit in a row that scrolls sideways (arrows on the desktop, swipe on a phone);
  * a long text is cut at a fixed height with a "Läs mer"/"Read more" button (assets/mirror.js).
  *
- * Meta: s1_reviews_heading_b/_i, s1_review_<n>_show/_text/_name/_role/_image (n = 1..6).
+ * Meta: s1_reviews_heading_b/_i, s1_review_<n>_show/_text/_name/_role/_image/_order (n = 1..6).
+ * Order: reviews with a number in "Ordning" come first, lowest first; the rest follow in slot order.
  * Images are copied to the English page by WPML; the texts are per language.
  */
 defined('ABSPATH') || exit;
@@ -24,7 +25,7 @@ function s1_review_meta(int $post_id, string $key): string {
     return is_string($value) ? trim($value) : '';
 }
 
-/** The reviews to show, in slot order. */
+/** The reviews to show: by "Ordning" (lowest first), then the ones without a number in slot order. */
 function s1_reviews(int $post_id): array {
     $reviews = [];
     for ($n = 1; $n <= S1_REVIEW_SLOTS; $n++) {
@@ -36,8 +37,11 @@ function s1_reviews(int $post_id): array {
             'name' => s1_review_meta($post_id, 's1_review_' . $n . '_name'),
             'role' => s1_review_meta($post_id, 's1_review_' . $n . '_role'),
             'image' => (int) get_post_meta($post_id, 's1_review_' . $n . '_image', true),
+            'order' => is_numeric($order = s1_review_meta($post_id, 's1_review_' . $n . '_order')) ? (float) $order : PHP_INT_MAX,
+            'slot' => $n,
         ];
     }
+    usort($reviews, fn($a, $b) => [$a['order'], $a['slot']] <=> [$b['order'], $b['slot']]);
     return $reviews;
 }
 
@@ -108,7 +112,8 @@ function s1_review_fields(array $entry, string $prefix, int $post_id): array {
             'message' => 'Omdömena visas under <strong>Idrotta på college</strong>. Ett omdöme utan text visas inte, och utan omdömen syns inte avsnittet alls. '
                 . 'Skriv texten utan citattecken, de läggs till automatiskt. Tom rad ger nytt stycke.'
                 . '<br>Fotot visas bredvid texten på datorn och ovanför den på mobilen. Både stående och liggande foton fungerar; ansiktet bör vara mitt i bilden.'
-                . '<br>Fotot följer med till den engelska sidan. Texten skrivs för sig på den engelska sidan.'
+                . '<br>Ändra ordningen med fältet <strong>Ordning</strong>: 1 visas först, 2 sedan och så vidare. Omdömen utan nummer visas efter dem, i platsordning.'
+                . '<br>Fotot och ordningen följer med till den engelska sidan. Texten skrivs för sig på den engelska sidan.'
                 . ($url ? ' <a href="' . esc_url($url) . '" target="_blank" rel="noopener">Visa sidan</a> ·' : '')
                 . ' <a href="' . esc_url(admin_url('admin.php?page=s1-guide#omdomen')) . '" target="_blank" rel="noopener">Instruktioner för omdömen</a>'],
         ['key' => $prefix . 's1_reviews_heading_b', 'name' => 's1_reviews_heading_b', 'label' => 'Rubrik, fet del', 'type' => 'text',
@@ -121,8 +126,11 @@ function s1_review_fields(array $entry, string $prefix, int $post_id): array {
             'message' => '<strong style="font-size:14px">Omdöme ' . $n . '</strong>'];
         $fields[] = ['key' => $prefix . 's1_review_' . $n . '_show', 'name' => 's1_review_' . $n . '_show', 'label' => 'Visa omdömet', 'type' => 'true_false',
             'ui' => 1, 'ui_on_text' => 'Ja', 'ui_off_text' => 'Nej', 'default_value' => 1, 'wrapper' => ['width' => '20'], 'wpml_cf_preferences' => 2];
+        $fields[] = ['key' => $prefix . 's1_review_' . $n . '_order', 'name' => 's1_review_' . $n . '_order', 'label' => 'Ordning', 'type' => 'number',
+            'min' => 1, 'step' => 1, 'placeholder' => (string) $n, 'wrapper' => ['width' => '20'], 'wpml_cf_preferences' => 1,
+            'instructions' => '1 visas först. Tomt: efter de numrerade, i platsordning.'];
         $fields[] = ['key' => $prefix . 's1_review_' . $n . '_image', 'name' => 's1_review_' . $n . '_image', 'label' => 'Foto', 'type' => 'image',
-            'return_format' => 'id', 'preview_size' => 'thumbnail', 'library' => 'all', 'wrapper' => ['width' => '80'], 'wpml_cf_preferences' => 1];
+            'return_format' => 'id', 'preview_size' => 'thumbnail', 'library' => 'all', 'wrapper' => ['width' => '60'], 'wpml_cf_preferences' => 1];
         $fields[] = ['key' => $prefix . 's1_review_' . $n . '_text', 'name' => 's1_review_' . $n . '_text', 'label' => 'Text', 'type' => 'textarea',
             'rows' => 5, 'new_lines' => '', 'wpml_cf_preferences' => 2];
         $fields[] = ['key' => $prefix . 's1_review_' . $n . '_name', 'name' => 's1_review_' . $n . '_name', 'label' => 'Namn', 'type' => 'text',
