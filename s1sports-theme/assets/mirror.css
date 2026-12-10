@@ -206,3 +206,17 @@
 .s1-carousel-dot:hover::before{background:#a8a8a8}
 .s1-carousel-dot.is-active::before{background:#fff;transform:scale(1.15)}
 .s1-carousel-dot:focus-visible{outline:2px solid #fff;outline-offset:0;border-radius:50%}
+/* Våra tjänster on Start/Home: the three service cards get a dark gradient from the bottom, so the label and the white text stay readable on light photos (like the athlete cards). */
+.breakdance :is(.bde-container-link-498-122,.bde-container-link-498-124,.bde-container-link-498-126,.bde-container-link-501-122,.bde-container-link-501-124,.bde-container-link-501-126){position:relative;isolation:isolate;overflow:hidden}
+.breakdance :is(.bde-container-link-498-122,.bde-container-link-498-124,.bde-container-link-498-126,.bde-container-link-501-122,.bde-container-link-501-124,.bde-container-link-501-126)::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;background:linear-gradient(180deg,rgba(0,0,0,0) 30%,rgba(0,0,0,.55) 58%,rgba(0,0,0,.88) 100%)}
+.breakdance :is(.bde-container-link-498-122,.bde-container-link-498-124,.bde-container-link-498-126,.bde-container-link-501-122,.bde-container-link-501-124,.bde-container-link-501-126)>*{text-shadow:0 1px 3px rgba(0,0,0,.5)}
+/* Dots on a light background (Våra kompetenser sits in a white box). */
+.s1-carousel-dots--light .s1-carousel-dot::before{background:#c4c4c4}
+.s1-carousel-dots--light .s1-carousel-dot:hover::before{background:#8a8a8a}
+.s1-carousel-dots--light .s1-carousel-dot.is-active::before{background:#0d0d0d}
+.s1-carousel-dots--light .s1-carousel-dot:focus-visible{outline-color:#0d0d0d}
+/* Våra kompetenser / Our expertise on Start/Home: the same dark gradient from the bottom, so the white sport label stays readable. */
+.breakdance :is(.bde-advancedslider-498-133,.bde-advancedslider-501-133) .advanced-slider__slide>.bde-div{position:relative;isolation:isolate}
+.breakdance :is(.bde-advancedslider-498-133,.bde-advancedslider-501-133) .advanced-slider__slide>.bde-div::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(0,0,0,.5) 72%,rgba(0,0,0,.82) 100%)}
+/* Breakdance sliders: the arrows sit fully outside the cards on wide screens, so they never cover card text. */
+@media(min-width:1200px){.s1-carousel-stage--slider>.s1-carousel-nav{inset:0 -56px}}

@@ -8,7 +8,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const aboutSlider = advanced && ['186', '196'].includes(wrapper.dataset.swiperId);
     const desktop = aboutSlider ? 3 : advanced ? 4 : slides > 4 ? 4 : slides === 3 ? 3 : 1;
     const gap = advanced ? 10 : slides > 4 ? 25 : 20;
-    const pagination = wrapper.querySelector('.swiper-pagination');
+    // The slider's own bullets are replaced by the shared dots (one per card), see s1SwiperControls.
+    wrapper.querySelector('.swiper-pagination')?.remove();
     const slider = new Swiper(container, {
       slidesPerView: aboutSlider ? 1 : advanced ? 2 : 1,
       spaceBetween: gap,
@@ -16,7 +17,6 @@ document.addEventListener('DOMContentLoaded', () => {
         480: { slidesPerView: advanced ? 2 : 1, spaceBetween: gap },
         768: { slidesPerView: desktop, spaceBetween: gap }
       },
-      pagination: pagination ? { el: pagination, clickable: true } : undefined,
       loop: advanced,
       rewind: !advanced,
       keyboard: { enabled: true }
@@ -25,6 +25,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const id = [...host.classList].find(name => /^bde-(?:advancedslider|post-loop)-\d+-\d+$/.test(name));
     if (id) sliders.set(id, slider);
     if (wrapper.dataset.swiperId) sliders.set(wrapper.dataset.swiperId, slider);
+    s1SwiperControls(host, slider, id, wrapper.dataset.swiperId);
   });
   document.addEventListener('click', event => {
     const control = event.target.closest('a[data-action]');
@@ -277,3 +278,72 @@ document.addEventListener('DOMContentLoaded', () => {
     statusSelect?.addEventListener('change', apply);
   }
 });
+
+// Breakdance sliders (Våra kompetenser, Våra idrottare, Om oss, College): the same arrows on the left and right side
+// and the same dots (one per card, the cards in view lit) as the article and review rows. The page's own arrow
+// buttons under the slider are hidden.
+function s1SwiperControls(host, slider, id, swiperId) {
+  const sv = document.documentElement.lang.startsWith('sv');
+  const slides = [...host.querySelectorAll('.swiper-slide')];
+  const n = slides.length;
+  if (n < 2) return;
+  const loop = Boolean(slider.params.loop);
+  document.querySelectorAll('a[data-action*="slider"]').forEach(link => {
+    let target = '';
+    try { target = JSON.parse(link.dataset.action).sliderOptions?.elementId || ''; } catch { return; }
+    if (target !== id && !(swiperId && target.endsWith('-' + swiperId))) return;
+    const box = link.closest('.bde-icon')?.parentElement;
+    if (box) box.style.display = 'none';
+  });
+  const icon = path => '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + path + '</svg>';
+  host.classList.add('s1-carousel-stage', 's1-carousel-stage--slider');
+  const nav = document.createElement('div');
+  nav.className = 's1-carousel-nav';
+  nav.hidden = true;
+  nav.innerHTML = '<button type="button" class="s1-carousel-arrow s1-carousel-arrow--prev" aria-label="' + (sv ? 'Föregående' : 'Previous') + '">' + icon('<path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/>') + '</button>'
+    + '<button type="button" class="s1-carousel-arrow s1-carousel-arrow--next" aria-label="' + (sv ? 'Nästa' : 'Next') + '">' + icon('<path d="M5 12h14"/><path d="M12 5l7 7-7 7"/>') + '</button>';
+  host.appendChild(nav);
+  const [prev, next] = nav.querySelectorAll('button');
+  prev.addEventListener('click', () => slider.slidePrev());
+  next.addEventListener('click', () => slider.slideNext());
+  const dots = document.createElement('div');
+  dots.className = 's1-carousel-dots';
+  dots.hidden = true;
+  dots.setAttribute('role', 'group');
+  dots.setAttribute('aria-label', sv ? 'Välj kort' : 'Choose a card');
+  // On a light background (the white box around Våra kompetenser) the lit dots are dark.
+  let el = host;
+  while (el && getComputedStyle(el).backgroundColor.replace(/\s/g, '').match(/rgba\(.*,0\)|transparent/)) el = el.parentElement;
+  const rgb = el ? getComputedStyle(el).backgroundColor.match(/\d+/g).map(Number) : [0, 0, 0];
+  if ((rgb[0] * 299 + rgb[1] * 587 + rgb[2] * 114) / 1000 > 160) dots.classList.add('s1-carousel-dots--light');
+  const perView = () => Math.max(1, Math.round(Number(slider.params.slidesPerView) || 1));
+  const buttons = slides.map((slide, i) => {
+    const dot = document.createElement('button');
+    dot.type = 'button';
+    dot.className = 's1-carousel-dot';
+    dot.setAttribute('aria-label', (sv ? 'Kort ' : 'Card ') + (i + 1) + (sv ? ' av ' : ' of ') + n);
+    dot.addEventListener('click', () => loop ? slider.slideToLoop(i) : slider.slideTo(Math.min(i, n - perView())));
+    dots.appendChild(dot);
+    return dot;
+  });
+  host.after(dots);
+  const update = () => {
+    const view = perView();
+    const scrolls = n > view;
+    nav.hidden = !scrolls;
+    dots.hidden = !scrolls;
+    const start = loop ? slider.realIndex : Math.min(slider.activeIndex, n - view);
+    buttons.forEach((dot, i) => {
+      const offset = loop ? (i - start + n) % n : i - start;
+      const active = offset >= 0 && offset < view;
+      dot.classList.toggle('is-active', active);
+      dot.setAttribute('aria-current', active ? 'true' : 'false');
+    });
+    prev.disabled = !loop && slider.isBeginning;
+    next.disabled = !loop && slider.isEnd;
+  };
+  slider.on('slideChange', update);
+  slider.on('resize', update);
+  slider.on('breakpoint', update);
+  update();
+}
