@@ -4,30 +4,12 @@ defined('ABSPATH') || exit;
 /**
  * Country flags on the athlete cards. Each athlete has a "Land" field in wp-admin; the card shows
  * that country's flag in the top-left corner of the picture. No flag when the field is empty.
- * To offer another country, add it to s1_flag_countries() and draw it in s1_flag_svg().
+ * The countries are in data/countries.php and their flags in assets/flags/, both made by
+ * scripts/build-flags.mjs. The flags s1_flag_svg() draws itself are shown inline instead.
  */
 function s1_flag_countries(): array {
-    return [
-        'se' => ['Sverige', 'Sweden'],
-        'no' => ['Norge', 'Norway'],
-        'dk' => ['Danmark', 'Denmark'],
-        'fi' => ['Finland', 'Finland'],
-        'is' => ['Island', 'Iceland'],
-        'ee' => ['Estland', 'Estonia'],
-        'lv' => ['Lettland', 'Latvia'],
-        'lt' => ['Litauen', 'Lithuania'],
-        'de' => ['Tyskland', 'Germany'],
-        'nl' => ['Nederländerna', 'Netherlands'],
-        'pl' => ['Polen', 'Poland'],
-        'at' => ['Österrike', 'Austria'],
-        'ch' => ['Schweiz', 'Switzerland'],
-        'fr' => ['Frankrike', 'France'],
-        'it' => ['Italien', 'Italy'],
-        'es' => ['Spanien', 'Spain'],
-        'ua' => ['Ukraina', 'Ukraine'],
-        'gb' => ['Storbritannien', 'United Kingdom'],
-        'us' => ['USA', 'United States'],
-    ];
+    static $countries = null;
+    return $countries ??= (array) require get_template_directory() . '/data/countries.php';
 }
 
 function s1_flag_svg(string $code, int $height = 16): string {
@@ -63,10 +45,15 @@ function s1_flag_svg(string $code, int $height = 16): string {
         'gb' => [60, 30, '<rect width="60" height="30" fill="#012169"/><path d="M0 0l60 30M60 0L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0l60 30M60 0L0 30" stroke="#c8102e" stroke-width="2"/><path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#c8102e" stroke-width="6"/>'],
         'us' => [190, 100, $us],
     ];
-    if (!isset($flags[$code])) return '';
-    [$vw, $vh, $shapes] = $flags[$code];
-    $names = s1_flag_countries()[$code] ?? [$code, $code];
+    $names = s1_flag_countries()[$code] ?? null;
+    if (!$names) return '';
     $label = s1_text($names[0], $names[1]);
+    if (!isset($flags[$code])) {
+        if (!is_readable(get_template_directory() . '/assets/flags/' . $code . '.svg')) return '';
+        $src = get_template_directory_uri() . '/assets/flags/' . $code . '.svg';
+        return '<img class="s1-flag" src="' . esc_url($src) . '" width="' . round($height * 4 / 3, 1) . '" height="' . $height . '" alt="' . esc_attr($label) . '" title="' . esc_attr($label) . '" loading="lazy">';
+    }
+    [$vw, $vh, $shapes] = $flags[$code];
     $width = round($height * $vw / $vh, 1);
     return '<svg class="s1-flag" width="' . $width . '" height="' . $height . '" viewBox="0 0 ' . $vw . ' ' . $vh . '" preserveAspectRatio="none" role="img" aria-label="' . esc_attr($label) . '"><title>' . esc_html($label) . '</title>' . $shapes . '</svg>';
 }
@@ -93,11 +80,12 @@ add_action('acf/init', function () {
             'label' => 'Land (flagga på bilden)',
             'name' => 's1_country',
             'type' => 'select',
-            'instructions' => 'Flaggan visas i vänstra hörnet på idrottarens bild. Välj inget land för att dölja flaggan.',
+            'instructions' => 'Flaggan visas i vänstra hörnet på idrottarens bild. Skriv i rutan för att söka. Välj inget land för att dölja flaggan.',
             'choices' => $choices,
             'default_value' => 'se',
             'allow_null' => 1,
-            'ui' => 0,
+            'ui' => 1,
+            'placeholder' => 'Välj land',
             'return_format' => 'value',
         ]],
         'location' => [[['param' => 'post_type', 'operator' => '==', 'value' => 'atleter']]],

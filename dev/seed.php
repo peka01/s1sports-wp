@@ -75,6 +75,44 @@ foreach ([
         update_post_meta($page, 's1_review_1_name', 'Testnamn Testsson');
         update_post_meta($page, 's1_review_1_role', 'Golf · University of Tulsa');
         update_post_meta($page, 's1_review_1_image', $img['golf1']);
+        // Coach reviews, shown below the athletes' reviews.
+        update_post_meta($page, 's1_coach_review_1_text', 'Spelarna vi har fått via S1 kommer väl förberedda, både på banan och i klassrummet. Simon vet vad vi letar efter och skickar bara spelare som passar vårt program.');
+        update_post_meta($page, 's1_coach_review_1_name', 'Testcoach Testsson');
+        update_post_meta($page, 's1_coach_review_1_role', 'Head Coach · University of Tulsa');
+        update_post_meta($page, 's1_coach_review_1_image', $img['tennis_hero']);
+        update_post_meta($page, 's1_coach_review_2_text', 'Ett andra testomdöme från en coach, utan foto.');
+        update_post_meta($page, 's1_coach_review_2_name', 'Andra Coachen');
+        update_post_meta($page, 's1_coach_review_2_role', 'Assistant Coach · Wake Forest University');
+        // Fill all six slots in both groups, to see how many reviews lay out.
+        $extra = [
+            ['Ella Testdotter', 'Tennis · University of Georgia', 'tennis1', 'S1 hjälpte mig hitta en skola där jag både kan satsa på tennisen och plugga det jag vill. Allt gick smidigt.'],
+            ['Pappa Testsson', 'Förälder', '', 'Som förälder kändes det tryggt att ha någon som kunde svara på alla frågor om visum, betyg och stipendier.'],
+            ['Oskar Testberg', 'Fotboll · Keiser University', 'golf_hero', 'Jag fick flera erbjudanden och hjälp att jämföra dem. Utan S1 hade jag aldrig vetat vilka frågor jag skulle ställa.'],
+            ['Maja Testlund', 'Friidrott · Bakersfield College', 'tennis3', 'Från första mötet till flygplatsen fanns S1 med. Nu tränar jag på heltid och trivs jättebra.'],
+        ];
+        foreach ($extra as $i => [$name, $role, $image, $text]) {
+            $n = $i + 3;
+            update_post_meta($page, 's1_review_' . $n . '_text', $text);
+            update_post_meta($page, 's1_review_' . $n . '_name', $name);
+            update_post_meta($page, 's1_review_' . $n . '_role', $role);
+            if ($image) update_post_meta($page, 's1_review_' . $n . '_image', $img[$image]);
+        }
+        update_post_meta($page, 's1_review_2_text', 'Ett andra testomdöme från en atlet, utan foto.');
+        update_post_meta($page, 's1_review_2_name', 'Andra Atleten');
+        update_post_meta($page, 's1_review_2_role', 'Golf · Wake Forest University');
+        $coaches = [
+            ['Coach Testman', 'Head Coach · University of Georgia', 'tennis2', 'Svenska spelare från S1 är disciplinerade och redo från dag ett. Vi tar gärna emot fler.'],
+            ['Coach Exempel', 'Head Coach · Keiser University', '', 'Profilerna vi får är kompletta och ärliga. Det sparar oss mycket tid i rekryteringen.'],
+            ['Coach Prov', 'Assistant Coach · Bakersfield College', 'golf_card', 'Kommunikationen med S1 är snabb och tydlig, och spelarna kommer väl förberedda.'],
+            ['Coach Test', 'Head Coach · Wake Forest University', 'tennis_card', 'S1 förstår både idrotten och det akademiska. Det märks på spelarna de skickar.'],
+        ];
+        foreach ($coaches as $i => [$name, $role, $image, $text]) {
+            $n = $i + 3;
+            update_post_meta($page, 's1_coach_review_' . $n . '_text', $text);
+            update_post_meta($page, 's1_coach_review_' . $n . '_name', $name);
+            update_post_meta($page, 's1_coach_review_' . $n . '_role', $role);
+            if ($image) update_post_meta($page, 's1_coach_review_' . $n . '_image', $img[$image]);
+        }
     }
     if ($slug === 'college-recruiting') {
         update_post_meta($page, 's1_review_1_text', 'Choosing Simon and S1 was the best decision we could have made for the college journey. From day one Simon was there with clear answers, great commitment and an incredible touch, not least when he organised our visit to the US down to the smallest detail. The contract with the University of Tulsa is now signed, and I warmly recommend S1 to every athlete who wants to make their college dream come true!');
@@ -161,7 +199,7 @@ foreach ([
     ['Love Test', 'tennis', 'College Recruit 2027', 'tennis2'], ['Isa Test', 'friidrott', 'College Recruit 2028', 'tennis3'],
     ['Oscar Test', 'fotboll', 'Keiser University', 'golf_hero'], ['Annie Test', 'ovrigt', 'Wake Forest University', 'tennis_card'],
 ] as $i => [$name, $sport, $school, $image]) {
-    $country = ['se', 'no', 'se', 'fi', 'is', 'se', 'gb', ''][$i];
+    $country = ['se', 'br', 'se', 'jp', 'is', 'gb-sct', 'gb', ''][$i];
     $athlete = wp_insert_post(['post_type' => 'atleter', 'post_status' => 'publish', 'post_title' => $name,
         'meta_input' => ['namn' => $name, 'sport' => $sport, 'skola' => $school, 's1_display_order' => $i + 1, 's1_country' => $country]]);
     if ($img[$image] ?? 0) set_post_thumbnail($athlete, $img[$image]);
