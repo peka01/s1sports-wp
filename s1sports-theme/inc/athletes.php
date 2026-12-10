@@ -44,6 +44,22 @@ function s1_athlete_posts(): array {
     return $posts;
 }
 
+/** Sport names per language, by the value stored in the athlete's field "sport". */
+function s1_athlete_sports(): array {
+    return [
+        'fotboll' => s1_text('Fotboll', 'Soccer'),
+        'golf' => 'Golf',
+        'tennis' => 'Tennis',
+        'friidrott' => s1_text('Friidrott', 'Athletics'),
+        'ovrigt' => s1_text('Övrigt', 'Other'),
+    ];
+}
+
+/** The sport as shown on a card: translated when it is one of the known sports, else as entered. */
+function s1_athlete_sport_label(string $sport): string {
+    return s1_athlete_sports()[sanitize_title($sport)] ?? $sport;
+}
+
 function s1_athlete_card(WP_Post $post, bool $slide): string {
     $seed = s1_athlete_seed()[sanitize_title($post->post_title)] ?? [];
     $name = (string) (s1_athlete_field('namn', $post->ID) ?: $post->post_title);
@@ -65,7 +81,7 @@ function s1_athlete_card(WP_Post $post, bool $slide): string {
     $end = $slide ? '</article>' : '</div>';
     $style = $image ? ' style="background-image:url(' . esc_url($image) . ')"' : '';
     $flag = s1_flag_svg(s1_athlete_country($post->ID));
-    return $wrapper . '<div class="bde-div flip-card bde-div-62-104"><div id="flip-card__inner" class="bde-div bde-div-62-105"><div class="bde-div bde-div-62-106"' . $style . '>' . $flag . '<h3class="bde-heading bde-heading-62-119">' . esc_html($name) . '</h3><div class="bde-text bde-text-62-108">' . esc_html($sport) . '</div></div><div class="bde-div bde-div-62-107"><div class="bde-text bde-text-62-109">' . esc_html($name) . '</div><div class="bde-text bde-text-62-110">' . esc_html($college) . '</div><div class="bde-text bde-text-62-120"></div></div></div></div>' . $end;
+    return $wrapper . '<div class="bde-div flip-card bde-div-62-104"><div id="flip-card__inner" class="bde-div bde-div-62-105"><div class="bde-div bde-div-62-106"' . $style . '>' . $flag . '<h3class="bde-heading bde-heading-62-119">' . esc_html($name) . '</h3><div class="bde-text bde-text-62-108">' . esc_html(s1_athlete_sport_label($sport)) . '</div></div><div class="bde-div bde-div-62-107"><div class="bde-text bde-text-62-109">' . esc_html($name) . '</div><div class="bde-text bde-text-62-110">' . esc_html($college) . '</div><div class="bde-text bde-text-62-120"></div></div></div></div>' . $end;
 }
 
 function s1_render_dynamic_athletes(string $html): string {
@@ -115,13 +131,7 @@ function s1a_icon(string $name): string {
 
 /** Sport buttons (with icons and names) plus the year / signed dropdown for Våra idrottare. */
 function s1_athlete_filter_html(array $posts): string {
-    $sports = [
-        '' => s1_text('Alla', 'All'),
-        'fotboll' => s1_text('Fotboll', 'Soccer'),
-        'golf' => 'Golf',
-        'tennis' => 'Tennis',
-        'friidrott' => s1_text('Friidrott', 'Athletics'),
-    ];
+    $sports = ['' => s1_text('Alla', 'All')] + array_diff_key(s1_athlete_sports(), ['ovrigt' => true]);
     $years = [];
     $signed = false;
     foreach ($posts as $post) {

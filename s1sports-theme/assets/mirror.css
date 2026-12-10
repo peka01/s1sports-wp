@@ -94,7 +94,7 @@
 .s1-review blockquote{margin:0;padding:0;border:0;font-size:17px;line-height:28px;font-weight:300;font-style:italic;color:#d9d9d9}
 .s1-review blockquote p{margin:0 0 12px}.s1-review blockquote p:last-child{margin-bottom:0}
 /* A long text stops at about eight lines, fading out, with "Läs mer" under it (assets/mirror.js adds .is-clamped only when the text is longer). */
-.s1-review blockquote{max-height:224px;overflow:hidden}
+.s1-review blockquote{max-height:140px;overflow:hidden}.s1-review:not(.s1-review--photo) blockquote{max-height:336px}
 .s1-review.is-clamped blockquote{cursor:pointer;-webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent)}
 .s1-review.is-open blockquote{cursor:pointer;max-height:none;-webkit-mask-image:none;mask-image:none}
 .s1-review__more{align-self:flex-start;margin:-6px 0 0;padding:0;border:0;background:none;color:#fff;font:500 15px/22px Roboto,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
@@ -108,4 +108,4 @@
 .s1-reviews__grid--1 .s1-review__body{justify-content:center;gap:14px;padding:32px 40px}
 .s1-reviews__grid--1 .s1-review__mark{height:26px;font-size:52px}
 }
-@media(max-width:767px){.s1-reviews__head{margin-bottom:20px}.s1-reviews__nav{display:none}.s1-reviews__grid{grid-template-columns:minmax(0,1fr);gap:16px}.s1-reviews__grid:not(.s1-reviews__grid--1) .s1-review{flex-basis:85%;min-width:0}.s1-review{border-radius:20px}.s1-review__body{gap:12px;padding:22px 22px 24px}.s1-review__mark{height:24px;font-size:48px}.s1-review blockquote{font-size:16px;line-height:25px;max-height:200px}}
+@media(max-width:767px){.s1-reviews__head{margin-bottom:20px}.s1-reviews__nav{display:none}.s1-reviews__grid{grid-template-columns:minmax(0,1fr);gap:16px}.s1-reviews__grid:not(.s1-reviews__grid--1) .s1-review{flex-basis:85%;min-width:0}.s1-review{border-radius:20px}.s1-review__body{gap:12px;padding:22px 22px 24px}.s1-review__mark{height:24px;font-size:48px}.s1-review blockquote{font-size:16px;line-height:25px;max-height:150px}.s1-review:not(.s1-review--photo) blockquote{max-height:300px}}

@@ -85,9 +85,9 @@ foreach ([
         update_post_meta($page, 's1_coach_review_2_role', 'Assistant Coach · Wake Forest University');
         // Fill all six slots in both groups, to see how many reviews lay out.
         $extra = [
-            ['Ella Testdotter', 'Tennis · University of Georgia', 'tennis1', 'S1 hjälpte mig hitta en skola där jag både kan satsa på tennisen och plugga det jag vill. Allt gick smidigt.'],
+            ['Ella Testdotter', 'Tennis · University of Georgia', 'tennis1', "S1 hjälpte mig hitta en skola där jag både kan satsa på tennisen och plugga det jag vill. Allt gick smidigt.\n\nVi började med ett möte där vi gick igenom mina resultat, mina betyg och vad jag ville plugga. Sedan gjorde S1 en profil och en film som skickades till tränare i hela USA. Efter några veckor hade jag samtal med fem skolor.\n\nNär jag skulle välja hjälpte Simon mig att jämföra stipendier, lag och utbildningar. Jag hade aldrig klarat det själv. Nu har jag gått mitt första år och trivs jättebra, både på banan och i skolan."],
             ['Pappa Testsson', 'Förälder', '', 'Som förälder kändes det tryggt att ha någon som kunde svara på alla frågor om visum, betyg och stipendier.'],
-            ['Oskar Testberg', 'Fotboll · Keiser University', 'golf_hero', 'Jag fick flera erbjudanden och hjälp att jämföra dem. Utan S1 hade jag aldrig vetat vilka frågor jag skulle ställa.'],
+            ['Oskar Testberg', 'Fotboll · Keiser University', 'golf_hero', 'Jag fick flera erbjudanden och hjälp att jämföra dem. Utan S1 hade jag aldrig vetat vilka frågor jag skulle ställa. Simon förklarade skillnaden mellan divisionerna, vad ett fullt stipendium betyder och vad som händer om man skadar sig. Han var med på alla samtal med tränarna och hjälpte till med visum, SAT och allt pappersarbete. Det kändes tryggt för hela familjen.'],
             ['Maja Testlund', 'Friidrott · Bakersfield College', 'tennis3', 'Från första mötet till flygplatsen fanns S1 med. Nu tränar jag på heltid och trivs jättebra.'],
         ];
         foreach ($extra as $i => [$name, $role, $image, $text]) {
@@ -101,7 +101,7 @@ foreach ([
         update_post_meta($page, 's1_review_2_name', 'Andra Atleten');
         update_post_meta($page, 's1_review_2_role', 'Golf · Wake Forest University');
         $coaches = [
-            ['Coach Testman', 'Head Coach · University of Georgia', 'tennis2', 'Svenska spelare från S1 är disciplinerade och redo från dag ett. Vi tar gärna emot fler.'],
+            ['Coach Testman', 'Head Coach · University of Georgia', 'tennis2', "Svenska spelare från S1 är disciplinerade och redo från dag ett. Vi tar gärna emot fler.\n\nDet som skiljer S1 från andra byråer är att de känner sina spelare. När Simon säger att en spelare passar vårt program så stämmer det, både sportsligt och akademiskt. Vi har tagit in fyra spelare via S1 de senaste åren och alla har tagit examen.\n\nKommunikationen är snabb, filmerna är bra och betygen är kontrollerade innan vi får dem. Det sparar oss mycket tid."],
             ['Coach Exempel', 'Head Coach · Keiser University', '', 'Profilerna vi får är kompletta och ärliga. Det sparar oss mycket tid i rekryteringen.'],
             ['Coach Prov', 'Assistant Coach · Bakersfield College', 'golf_card', 'Kommunikationen med S1 är snabb och tydlig, och spelarna kommer väl förberedda.'],
             ['Coach Test', 'Head Coach · Wake Forest University', 'tennis_card', 'S1 förstår både idrotten och det akademiska. Det märks på spelarna de skickar.'],
