@@ -204,4 +204,28 @@ foreach ([
         'meta_input' => ['namn' => $name, 'sport' => $sport, 'skola' => $school, 's1_display_order' => $i + 1, 's1_country' => $country]]);
     if ($img[$image] ?? 0) set_post_thumbnail($athlete, $img[$image]);
 }
+// Articles ("Senaste nytt") with categories, and the page Artiklar that lists them.
+s1dev_page('Artiklar', 'artiklar');
+$cats = [];
+foreach (['Fotboll', 'College', 'Tennis'] as $cat_name) {
+    $term = term_exists($cat_name, 'category') ?: wp_insert_term($cat_name, 'category');
+    $cats[$cat_name] = is_array($term) ? (int) $term['term_id'] : 0;
+}
+foreach ([
+    ['Allt om NCAA, NAIA & NJCAA', 'Fotboll', 'Vad är egentligen skillnaden på de olika nivåerna? Vi går igenom divisionerna och vad de betyder för dig.', 'golf_hero', 3],
+    ['Ny regel inom NCAA Tennis', 'Tennis', 'Häromveckan introducerade NCAA nya spelregler som påverkar både dubbel och singel.', 'tennis1', 2],
+    ['Har jag rätt till CSN?', 'College', 'Har du rätt till CSN? Svaret är JA! Genom att ansöka till rätt skola kan du få studiemedel.', 'arena1', 1],
+    ['Så går en collegerekrytering till', 'College', 'Från första kontakten till signerat stipendium: stegen i en rekrytering.', 'arena2', 0],
+] as [$title, $cat_name, $excerpt, $image, $days_ago]) {
+    $body = "<!-- wp:paragraph -->\n<p>" . $excerpt . "</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2>Det här behöver du veta</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>Testtext med en <a href=\"/college-rekrytering/\">länk till Collegerekrytering</a> och <strong>fet text</strong>.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading {\"level\":3} -->\n<h3>En underrubrik</h3>\n<!-- /wp:heading -->\n\n<!-- wp:list -->\n<ul><li>Punkt ett</li><li>Punkt två</li></ul>\n<!-- /wp:list -->";
+    $article = wp_insert_post(['post_type' => 'post', 'post_status' => 'publish', 'post_title' => $title, 'post_excerpt' => $excerpt,
+        'post_content' => $body, 'post_category' => [$cats[$cat_name]], 'post_date' => gmdate('Y-m-d H:i:s', time() - $days_ago * DAY_IN_SECONDS)]);
+    if ($img[$image] ?? 0) set_post_thumbnail($article, $img[$image]);
+}
+// The shared FAQ ("Vanliga frågor") above the footer.
+update_option('s1_faq_sv', ['heading_b' => 'Vanliga', 'heading_i' => 'frågor', 'hide' => [], 'items' => [
+    ['q' => 'Vad kostar det att bli rekryterad?', 'a' => "Det beror på vilket paket du väljer.\n\nBoka ett möte så går vi igenom det: https://s1sports.se/boka-mote/"],
+    ['q' => 'När ska jag börja processen?', 'a' => 'Gärna två år innan du vill åka.'],
+    ['q' => 'Kan jag få CSN?', 'a' => 'Ja, på de flesta skolor.'],
+]]);
 flush_rewrite_rules();

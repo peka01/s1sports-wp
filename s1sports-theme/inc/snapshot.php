@@ -65,6 +65,7 @@ function s1_render_snapshot_if_available(): bool {
     $html = s1_apply_page_images($html, (int) get_queried_object_id(), $details);
     $html = s1_apply_page_benefits($html, (int) get_queried_object_id(), $details);
     $html = s1_apply_page_reviews($html, (int) get_queried_object_id(), $details);
+    $html = s1_apply_page_articles($html, $details);
     s1_output_snapshot_document($html, $details['css'], $details['locale'], $with_development);
     return true;
 }
@@ -92,6 +93,8 @@ function s1_prepare_snapshot_html(string $html, string $locale): string {
         $html = s1_prefill_booking_form($html);
         $html = s1_link_contact_mail($html);
     }
+    // After the scripts are stripped above: the FAQ section carries its own structured data.
+    $html = s1_insert_before_footer($html, s1_faq_section($locale, s1_page_dual_heading_class($html), (string) get_post_field('post_name', get_queried_object_id())));
     return $html;
 }
 

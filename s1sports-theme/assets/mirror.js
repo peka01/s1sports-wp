@@ -190,6 +190,26 @@ document.addEventListener('DOMContentLoaded', () => {
     grid.querySelectorAll('img').forEach(img => { if (!img.complete) img.addEventListener('load', layout, { once: true }); });
     layout();
   });
+  // Articles ("Senaste nytt"): the row of cards scrolls sideways, the arrows move it one card at a time.
+  document.querySelectorAll('.s1-art-carousel').forEach(section => {
+    const row = section.querySelector('.s1-art-row');
+    const nav = section.querySelector('.s1-art-nav');
+    if (!row || !nav) return;
+    const arrows = [...nav.querySelectorAll('.s1-art-arrow')];
+    const update = () => {
+      const max = row.scrollWidth - row.clientWidth;
+      nav.hidden = max < 2;
+      arrows.forEach(arrow => { arrow.disabled = arrow.dataset.dir === '-1' ? row.scrollLeft < 2 : row.scrollLeft > max - 2; });
+    };
+    arrows.forEach(arrow => arrow.addEventListener('click', () => {
+      const card = row.querySelector('.s1-art-card');
+      const step = (card ? card.offsetWidth : row.clientWidth) + parseFloat(getComputedStyle(row).columnGap || '0');
+      row.scrollBy({ left: Number(arrow.dataset.dir) * step, behavior: 'smooth' });
+    }));
+    row.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    update();
+  });
   // Våra idrottare: filter on sport (buttons) and on year to the USA / signed (dropdown) together.
   const athleteFilter = document.querySelector('#s1a-filter');
   const athleteGrid = document.querySelector('#my-ajax-loop');

@@ -411,8 +411,46 @@ function s1_snapshot_parts(array $entry): array {
 
 /* ------------------------------------------------------------- rendering */
 
+/**
+ * A long text split into blocks: ['h', level, text] for a line that starts with "## " (H2) or "### " (H3)
+ * ("# " also gives H2: the page's own top heading is its only H1), ['p', text] for the paragraphs between.
+ */
+function s1_page_text_blocks(string $value): array {
+    $blocks = [];
+    $lines = [];
+    $flush = static function () use (&$blocks, &$lines): void {
+        $text = trim(implode("\n", $lines));
+        $lines = [];
+        if ($text === '') return;
+        foreach (preg_split('/\n\s*\n/', $text) as $paragraph) if (trim($paragraph) !== '') $blocks[] = ['p', trim($paragraph)];
+    };
+    foreach (explode("\n", $value) as $line) {
+        if (preg_match('/^\s*(#{1,3})\s+(\S.*)$/u', $line, $m)) {
+            $flush();
+            $blocks[] = ['h', strlen($m[1]) === 3 ? 3 : 2, trim($m[2])];
+            continue;
+        }
+        $lines[] = $line;
+    }
+    $flush();
+    return $blocks;
+}
+
 function s1_page_text_html(string $value, string $kind, string $wrap = ''): string {
     $value = trim(str_replace("\r\n", "\n", $value));
+    if (in_array($kind, ['text', 'rich-text'], true) && preg_match('/^\s*#{1,3}\s+\S/mu', $value)) {
+        // With headings: real heading elements, and each paragraph in its own <p>.
+        $close = $wrap !== '' ? '</span>' : '';
+        $out = '';
+        foreach (s1_page_text_blocks($value) as $block) {
+            if ($block[0] === 'h') {
+                $out .= '<h' . $block[1] . ' class="s1-txt-h s1-txt-h' . $block[1] . '">' . esc_html($block[2]) . '</h' . $block[1] . '>';
+                continue;
+            }
+            $out .= '<p class="s1-txt-p">' . $wrap . implode('<br>', array_map('esc_html', explode("\n", $block[1]))) . $close . '</p>';
+        }
+        return $out;
+    }
     if (in_array($kind, ['text', 'rich-text'], true)) {
         $paragraphs = preg_split('/\n\s*\n/', $value);
         $paragraphs = array_map(static fn(string $p): string => implode('<br>', array_map('esc_html', explode("\n", trim($p)))), $paragraphs);
@@ -575,7 +613,7 @@ function s1_page_content_fields(array $entry): array {
                 'type' => $long ? 'textarea' : 'text',
                 'rows' => $long ? max(2, min(10, (int) ceil(mb_strlen($item['text']) / 85) + substr_count($item['text'], "\n"))) : null,
                 'new_lines' => '',
-                'instructions' => $long && strpos($item['text'], "\n") !== false ? 'Ny rad ger radbrytning, tom rad ger nytt stycke.' : '',
+                'instructions' => $long ? (strpos($item['text'], "\n") !== false ? 'Ny rad ger radbrytning, tom rad ger nytt stycke. ' : '') . 'En rad som börjar med ## blir en mellanrubrik (H2), ### en underrubrik (H3). Knapparna ovanför textrutan gör det åt dig.' : '',
                 'default_value' => $item['text'], 's1_original' => $item['text'], 'wpml_cf_preferences' => 2,
             ];
         }
@@ -635,6 +673,7 @@ add_action('acf/input/admin_footer', function (): void {
     #acf-group_s1_page_hero .s1-changed .s1-pill{display:inline-block}
     #acf-group_s1_page_hero .s1-changed .s1-restore{display:inline}
     #acf-group_s1_page_hero .s1-changed input[type=text],#acf-group_s1_page_hero .s1-changed textarea{border-color:#72aee6;box-shadow:0 0 0 1px #72aee6}
+    #acf-group_s1_page_hero .s1-head-bar{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}
     #acf-group_s1_page_hero .acf-tab-button.s1-tab-changed::after{content:"";display:inline-block;width:7px;height:7px;margin-left:6px;border-radius:50%;background:#2271b1;vertical-align:1px}
     </style>
     <script>
@@ -663,6 +702,27 @@ add_action('acf/input/admin_footer', function (): void {
             field.querySelector('.s1-restore').addEventListener('click', () => { input(field).value = field.dataset.s1Original; update(field); });
             input(field).addEventListener('input', () => update(field));
             update(field);
+        });
+        // Heading buttons above the long texts: they put "## " or "### " at the start of the line the cursor is on, or take it away.
+        box.querySelectorAll('.acf-field[data-s1-original] textarea').forEach(area => {
+            const bar = document.createElement('div');
+            bar.className = 's1-head-bar';
+            bar.innerHTML = '<button type="button" class="button button-small" data-level="2">Mellanrubrik (H2)</button> <button type="button" class="button button-small" data-level="3">Underrubrik (H3)</button> <button type="button" class="button button-small" data-level="0">Vanlig text</button>';
+            area.parentNode.insertBefore(bar, area);
+            bar.addEventListener('click', event => {
+                const button = event.target.closest('button[data-level]');
+                if (!button) return;
+                const value = area.value, caret = area.selectionStart;
+                const start = value.lastIndexOf('\n', caret - 1) + 1;
+                let end = value.indexOf('\n', caret); if (end < 0) end = value.length;
+                const line = value.slice(start, end).replace(/^\s*#{1,3}\s+/, '');
+                const level = Number(button.dataset.level);
+                const next = (level ? '#'.repeat(level) + ' ' : '') + line;
+                area.value = value.slice(0, start) + next + value.slice(end);
+                area.focus();
+                area.setSelectionRange(start + next.length, start + next.length);
+                area.dispatchEvent(new Event('input', { bubbles: true }));
+            });
         });
         if (window.acf) acf.addAction('change', markTabs);
         box.addEventListener('click', () => setTimeout(markTabs, 50));

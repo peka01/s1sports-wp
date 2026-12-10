@@ -9,6 +9,8 @@ require_once get_template_directory() . '/inc/team.php';
 require_once get_template_directory() . '/inc/reviews.php';
 require_once get_template_directory() . '/inc/flash.php';
 require_once get_template_directory() . '/inc/site-parts.php';
+require_once get_template_directory() . '/inc/faq.php';
+require_once get_template_directory() . '/inc/articles.php';
 require_once get_template_directory() . '/inc/guide.php';
 add_action('after_setup_theme', function () {
     add_theme_support('title-tag');
@@ -17,7 +19,7 @@ add_action('after_setup_theme', function () {
     register_nav_menus(['primary' => __('Primary menu', 's1sports')]);
 });
 add_action('wp_enqueue_scripts', function () {
-    if (s1_snapshot_details() || s1_dev_is_page()) return;
+    if (s1_snapshot_details() || s1_dev_is_page() || s1_is_article_view()) return;
     wp_enqueue_style('s1sports', get_stylesheet_uri(), [], '0.1.0');
     wp_enqueue_script('s1sports', get_template_directory_uri() . '/assets/theme.js', [], '0.1.0', true);
 });

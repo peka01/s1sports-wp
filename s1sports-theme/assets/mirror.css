@@ -63,6 +63,9 @@
 .s1a-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .s1a-empty{margin:0 auto 40px;max-width:520px;padding:24px;border:1px dashed #5a5a5a;border-radius:20px;color:#c7c7c7;text-align:center;font:300 15px/24px Roboto,sans-serif}
 .s1a-empty[hidden]{display:none}
+/* Athlete cards: a dark gradient from the bottom over the photo, so the name and the sport stay readable on light photos. */
+.breakdance .bde-div-62-106::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(0,0,0,.45) 65%,rgba(0,0,0,.85) 100%)}
+.breakdance .bde-div-62-106>.bde-heading,.breakdance .bde-div-62-106>.bde-text{position:relative;z-index:1;text-shadow:0 1px 3px rgba(0,0,0,.5)}
 .bde-div-62-106 .s1-flag{position:absolute;top:16px;left:16px;z-index:2;display:block;border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.2),0 2px 6px rgba(0,0,0,.35)}
 @media(max-width:600px){.s1a-chip{padding:0 14px 0 12px;font-size:14px}.s1a-select,.s1a-select select{width:100%}}
 /* Våra tjänster / Our services: the two service cards side by side get the same heading height and the button at the bottom, so texts and buttons line up even when one heading has two lines (Professionell Rådgivning) and the other one. */
@@ -109,3 +112,84 @@
 .s1-reviews__grid--1 .s1-review__mark{height:26px;font-size:52px}
 }
 @media(max-width:767px){.s1-reviews__head{margin-bottom:20px}.s1-reviews__nav{display:none}.s1-reviews__grid{grid-template-columns:minmax(0,1fr);gap:16px}.s1-reviews__grid:not(.s1-reviews__grid--1) .s1-review{flex-basis:85%;min-width:0}.s1-review{border-radius:20px}.s1-review__body{gap:12px;padding:22px 22px 24px}.s1-review__mark{height:24px;font-size:48px}.s1-review blockquote{font-size:16px;line-height:25px;max-height:150px}.s1-review:not(.s1-review--photo) blockquote{max-height:300px}}
+/* Page texts with headings written in wp-admin ("## " = H2, "### " = H3 at the start of a line; s1_page_text_html()). They follow the text's own colour and alignment. */
+.breakdance .s1-txt-h{margin:1.4em 0 .5em;color:inherit;font-family:Roboto,sans-serif;font-weight:700;line-height:1.25;letter-spacing:0;text-transform:none}
+.breakdance .s1-txt-h:first-child{margin-top:0}
+.breakdance .s1-txt-h2{font-size:1.5em}
+.breakdance .s1-txt-h3{font-size:1.2em}
+.breakdance .s1-txt-p{margin:0 0 1em}
+.breakdance .s1-txt-p:last-child{margin-bottom:0}
+/* "Vanliga frågor" / FAQ above the footer on every page (inc/faq.php, edited under "Vanliga frågor" in wp-admin). A click on a question opens the answer. */
+.breakdance .s1-faq .section-container{align-items:stretch;gap:0}
+.breakdance .s1-faq__heading{margin:0 0 28px;color:#fff}
+.s1-faq__list{display:flex;flex-direction:column;gap:12px;width:100%;max-width:860px}
+.s1-faq__item{border:1px solid #333;border-radius:16px;background:#141414;transition:border-color .2s ease}
+.s1-faq__item[open],.s1-faq__item:hover{border-color:#5a5a5a}
+.s1-faq__q{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 24px;color:#fff;font:500 18px/1.4 Roboto,sans-serif;cursor:pointer;list-style:none}
+.s1-faq__q::-webkit-details-marker{display:none}
+.s1-faq__q:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:16px}
+.s1-faq__icon{flex:none;transition:transform .2s ease}
+.s1-faq__item[open] .s1-faq__icon{transform:rotate(45deg)}
+.s1-faq__a{padding:0 24px 22px;color:#c7c7c7;font:300 16px/1.65 Roboto,sans-serif}
+.s1-faq__a p{margin:0 0 .9em}
+.s1-faq__a p:last-child{margin-bottom:0}
+.s1-faq__a a{color:#fff;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:600px){.s1-faq__q{padding:16px 18px;font-size:16px}.s1-faq__a{padding:0 18px 18px;font-size:15px}}
+/* Articles (inc/articles.php): the cards, the row "Senaste nytt" with arrows, the page Artiklar and the article page. */
+.breakdance .s1-art-carousel .section-container{align-items:stretch;gap:0;padding-bottom:40px}
+.s1-art-pill{align-self:flex-start;margin:0 0 28px;padding:10px 24px;border:1px solid #fff;border-radius:9999px;color:#fff;font:500 18px/1.2 Roboto,sans-serif;letter-spacing:0;text-transform:none}
+.s1-art-row{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 48px)/3);gap:24px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:2px}
+.s1-art-row::-webkit-scrollbar{display:none}
+.s1-art-row:focus-visible{outline:2px solid #fff;outline-offset:4px;border-radius:20px}
+.s1-art-card{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:420px;aspect-ratio:4/5;overflow:hidden;border:1px solid #5a5a5a;border-radius:20px;background:#1c1c1c;color:#fff!important;text-decoration:none!important;scroll-snap-align:start;isolation:isolate;transition:border-color .2s ease}
+.s1-art-card:hover,.s1-art-card:focus-visible{border-color:#fff}
+.s1-art-card:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.s1-art-card__img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
+.s1-art-card:hover .s1-art-card__img{transform:scale(1.04)}
+.s1-art-card__shade{position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(0,0,0,.35) 0%,rgba(0,0,0,.5) 45%,rgba(0,0,0,.92) 100%)}
+.s1-art-card--plain .s1-art-card__shade{display:none}
+.s1-art-card__body{display:flex;flex-direction:column;gap:6px;padding:24px 76px 24px 24px}
+.s1-art-card__cat{color:#d9d9d9;font:300 14px/1.3 Roboto,sans-serif}
+.s1-art-card__title{font:600 20px/1.25 Roboto,sans-serif}
+.s1-art-card__text{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:#e6e6e6;font:300 14px/1.45 Roboto,sans-serif}
+.s1-art-card__arrow{position:absolute;right:22px;bottom:22px;display:block;transition:transform .2s ease}
+.s1-art-card:hover .s1-art-card__arrow{transform:translate(3px,-3px)}
+.s1-art-foot{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:24px}
+.s1-art-nav{display:flex;gap:10px}.s1-art-nav[hidden]{display:none}
+.s1-art-arrow{display:grid;place-items:center;width:40px;height:40px;padding:0;border:1px solid #fff;border-radius:50%;background:transparent;color:#fff;cursor:pointer;transition:background .2s,opacity .2s}
+.s1-art-arrow:hover:not(:disabled){background:#1f1f1f}.s1-art-arrow:disabled{opacity:.35;cursor:default}
+.s1-art-arrow:focus-visible,.s1-art-all:focus-visible,.s1-art-back:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.s1-art-all{display:inline-flex;align-items:center;gap:8px;margin-left:auto;color:#fff!important;font:400 16px/1 Roboto,sans-serif;text-decoration:none!important}
+.s1-art-all:hover{text-decoration:underline!important;text-underline-offset:4px}
+.s1-art-page{padding:150px 0 40px;background:#0d0d0d;color:#fff}
+.s1-art-wrap{width:min(100% - 40px,1200px);margin:0 auto}
+.s1-art-article{width:min(100% - 40px,820px)}
+.s1-art-back{display:inline-flex;align-items:center;gap:8px;margin:0 0 28px;color:#c7c7c7!important;font:400 15px/1 Roboto,sans-serif;text-decoration:none!important}
+.s1-art-back:hover{color:#fff!important}
+.s1-art-h1{margin:0 0 20px;color:#fff;font:700 clamp(32px,5vw,52px)/1.1 Roboto,sans-serif;letter-spacing:0}
+.s1-art-lead{max-width:720px;margin:0 0 40px;color:#c7c7c7;font:300 18px/1.6 Roboto,sans-serif}
+.s1-art-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.s1-art-empty{padding:32px;border:1px dashed #5a5a5a;border-radius:20px;color:#c7c7c7;text-align:center;font:300 16px/1.5 Roboto,sans-serif}
+.s1-art-meta{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:0 0 14px;color:#a8a8a8;font:400 14px/1 Roboto,sans-serif}
+.s1-art-meta__cat{padding:7px 14px;border:1px solid #5a5a5a;border-radius:9999px;color:#fff!important;text-decoration:none!important}
+.s1-art-meta__cat:hover{border-color:#fff}
+.s1-art-hero{margin:8px 0 36px}
+.s1-art-hero__img{display:block;width:100%;height:auto;max-height:560px;object-fit:cover;border-radius:20px}
+.s1-art-content{color:#d9d9d9;font:300 18px/1.7 Roboto,sans-serif}
+.s1-art-content>*{margin:0 0 1.1em}
+.s1-art-content h2,.s1-art-content h3,.s1-art-content h4{margin:1.6em 0 .5em;color:#fff;font-family:Roboto,sans-serif;font-weight:700;line-height:1.25;letter-spacing:0}
+.s1-art-content h2{font-size:30px}.s1-art-content h3{font-size:23px}.s1-art-content h4{font-size:19px}
+.s1-art-content a{color:#fff;text-decoration:underline;text-underline-offset:3px}
+.s1-art-content a:hover{text-decoration-thickness:2px}
+.s1-art-content strong{color:#fff;font-weight:600}
+.s1-art-content ul,.s1-art-content ol{padding-left:1.3em}
+.s1-art-content li{margin:0 0 .4em}
+.s1-art-content img{max-width:100%;height:auto;border-radius:14px}
+.s1-art-content figure{margin:1.6em 0}
+.s1-art-content figcaption{margin-top:8px;color:#a8a8a8;font-size:14px;text-align:center}
+.s1-art-content blockquote{margin:1.6em 0;padding:4px 0 4px 22px;border-left:3px solid #fff;color:#fff;font-style:italic}
+.s1-art-content hr{border:0;border-top:1px solid #333;margin:2em 0}
+.s1-art-content iframe{max-width:100%}
+.s1-art-page .s1-art-carousel{margin-top:40px}
+@media(max-width:1023px){.s1-art-row{grid-auto-columns:calc((100% - 24px)/2)}.s1-art-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:767px){.s1-art-row{grid-auto-columns:82%;gap:16px}.s1-art-grid .s1-art-card{aspect-ratio:auto;min-height:340px}.s1-art-nav{display:none}.s1-art-grid{grid-template-columns:minmax(0,1fr);gap:16px}.s1-art-card{min-height:380px}.s1-art-page{padding-top:110px}.s1-art-content{font-size:17px}.s1-art-content h2{font-size:25px}.s1-art-content h3{font-size:20px}}
