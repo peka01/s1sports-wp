@@ -99,8 +99,16 @@ function s1_apply_page_articles(string $html, array $entry): string {
 
 /** True on the pages this file draws: an article, Artiklar / Articles and the category pages. */
 function s1_is_article_view(): bool {
-    return is_singular('post') || is_category()
-        || (is_page() && in_array((string) get_post_field('post_name', get_queried_object_id()), S1_ARTICLE_LIST_PAGES, true));
+    return is_singular('post') || is_category() || s1_is_article_list();
+}
+
+/**
+ * Artiklar / Articles: the page itself, or the blog list when it is set as the posts page
+ * (Inställningar → Läsa → Inläggssida, as on the live site; WordPress then shows it as the blog, not as a page).
+ */
+function s1_is_article_list(): bool {
+    if (is_home() && !is_front_page()) return true;
+    return is_page() && in_array((string) get_post_field('post_name', get_queried_object_id()), S1_ARTICLE_LIST_PAGES, true);
 }
 
 /** The start page snapshot of the language with $main between its header and its footer. */
@@ -123,7 +131,7 @@ function s1_output_article_document(string $main): bool {
 /** Artiklar / Articles and the category pages: all articles as a grid. */
 function s1_render_articles_page(): bool {
     $category = is_category() ? get_queried_object() : null;
-    if (!$category && !(is_page() && in_array((string) get_post_field('post_name', get_queried_object_id()), S1_ARTICLE_LIST_PAGES, true))) return false;
+    if (!$category && !s1_is_article_list()) return false;
     $posts = s1_article_posts(-1, 0, $category instanceof WP_Term ? (int) $category->term_id : 0);
     $title = $category instanceof WP_Term ? $category->name : get_the_title(get_queried_object_id());
     $intro = $category instanceof WP_Term ? (string) $category->description : trim((string) get_post_field('post_content', get_queried_object_id()));
