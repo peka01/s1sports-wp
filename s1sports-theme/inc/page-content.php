@@ -613,7 +613,7 @@ function s1_page_content_fields(array $entry): array {
                 'type' => $long ? 'textarea' : 'text',
                 'rows' => $long ? max(2, min(10, (int) ceil(mb_strlen($item['text']) / 85) + substr_count($item['text'], "\n"))) : null,
                 'new_lines' => '',
-                'instructions' => $long ? (strpos($item['text'], "\n") !== false ? 'Ny rad ger radbrytning, tom rad ger nytt stycke. ' : '') . 'En rad som börjar med ## blir en mellanrubrik (H2), ### en underrubrik (H3). Knapparna ovanför textrutan gör det åt dig.' : '',
+                'instructions' => $long ? (strpos($item['text'], "\n") !== false ? 'Ny rad ger radbrytning, tom rad ger nytt stycke. ' : '') . 'En rad som börjar med ## blir en mellanrubrik (H2), ### en underrubrik (H3). Knapparna ovanför textrutan gör det åt dig. <a href="' . esc_url(admin_url('admin.php?page=s1-guide#sidor')) . '" target="_blank" rel="noopener">Instruktioner</a>' : '',
                 'default_value' => $item['text'], 's1_original' => $item['text'], 'wpml_cf_preferences' => 2,
             ];
         }

@@ -1,5 +1,5 @@
 <!-- Emma's guide, shown in wp-admin under "Instruktioner" (inc/guide.php). {{IMG}} is the folder guide/img/ in the theme. Keep it up to date when the forms change. -->
-<p class="s1g-lead">Här står hur du ändrar event, sidor, menyn och sidfoten på s1sports.se och s1sports.co. Allt görs här i wp-admin.</p>
+<p class="s1g-lead">Här står hur du ändrar event, sidor, artiklar, vanliga frågor, menyn och sidfoten på s1sports.se och s1sports.co. Allt görs här i wp-admin.</p>
 
 <nav class="s1g-toc" aria-label="Innehåll">
 <strong>Innehåll</strong>
@@ -14,6 +14,8 @@
 <li><a href="#flash">Flash: kortet i hörnet</a></li>
 <li><a href="#team">Vårt team på Om oss</a></li>
 <li><a href="#omdomen">Omdömen på Collegerekrytering</a></li>
+<li><a href="#artiklar">Skriva en artikel (Senaste nytt)</a></li>
+<li><a href="#fragor">Vanliga frågor</a></li>
 <li><a href="#meny">Ändra menyn och sidfoten</a></li>
 <li><a href="#engelska">Engelska versioner</a></li>
 <li><a href="#svar">Snabba svar</a></li>
@@ -32,6 +34,8 @@
 <tr><td>Flashen, kortet i hörnet</td><td><strong>Sidor</strong> → Start, fliken <strong>Flash</strong></td></tr>
 <tr><td>Teamet på Om oss</td><td><strong>Sidor</strong> → Om oss, fliken <strong>Vårt team</strong></td></tr>
 <tr><td>Omdömena på Collegerekrytering</td><td><strong>Sidor</strong> → Collegerekrytering, fliken <strong>Omdömen</strong></td></tr>
+<tr><td>En artikel i Senaste nytt</td><td><strong>Inlägg</strong> → <strong>Lägg till inlägg</strong></td></tr>
+<tr><td>Vanliga frågor längst ner på sidorna</td><td><strong>Vanliga frågor</strong> i vänstermenyn</td></tr>
 <tr><td>Menyn högst upp och sidfoten längst ner</td><td><strong>Meny och sidfot</strong> i vänstermenyn</td></tr>
 </tbody>
 </table>
@@ -174,6 +178,7 @@
 <li>Textfälten visar det som står på sidan i dag. Ändrar du inget sparas inget.</li>
 <li>När du ändrar en text märks fältet <strong>Ändrad</strong>, och fliken får en blå punkt. Vill du ångra klickar du på <strong>Återställ dagens text</strong> vid fältet. Tömmer du ett textfält kommer dagens text också tillbaka.</li>
 <li>I en längre text blir en ny rad en radbrytning, och en tom rad ett nytt stycke.</li>
+<li>En längre text kan delas in med rubriker. Ställ markören på raden som ska bli rubrik och klicka på <strong>Mellanrubrik (H2)</strong> eller <strong>Underrubrik (H3)</strong> ovanför textrutan. <strong>Vanlig text</strong> gör raden till vanlig text igen. Knapparna sätter ## eller ### först på raden, och det kan du också skriva själv. Rubriken får samma färg och placering som texten runt den. H1 finns inte här, eftersom sidans stora rubrik högst upp redan är H1.</li>
 <li>Rubriker har två fält: den första delen blir <strong>fet</strong>, den andra <em>kursiv</em>.</li>
 <li>Ett tomt bildfält behåller bilden som syns i dag. Under varje bildfält ser du den bilden.</li>
 <li>En ny bakgrundsbild blir automatiskt lite mörkare, så att menyn och den vita texten syns. Ljusa foton fungerar därför också.</li>
@@ -250,7 +255,7 @@ Skriv en <strong>Knapptext</strong> om du vill, annars står det Läs mer. Slå 
 <ul>
 <li>Det finns sex platser. Nästa omdöme skriver du under <strong>Omdöme 2</strong>, och så vidare. Omdömena visas i samma ordning som platserna, om du inte anger något annat i <strong>Ordning</strong>.</li>
 <li>Vill du ändra ordningen skriver du ett nummer i <strong>Ordning</strong> på omdömena: 1 visas först, 2 sedan och så vidare. Du behöver inte flytta text eller foto mellan platserna. Omdömen utan nummer visas efter de numrerade, i platsordning. Ordningen följer med till den engelska sidan.</li>
-<li>Ett enda omdöme visas som ett brett kort med fotot bredvid texten. Två eller fler står på en rad med fotot överst. Får inte alla plats bläddrar besökaren i sidled, med pilarna på datorn och genom att svepa på mobilen. På mobilen ligger fotot alltid överst.</li>
+<li>Ett enda omdöme visas som ett brett kort med fotot bredvid texten. Två eller fler står på en rad med fotot överst. Får inte alla plats bläddrar besökaren i sidled: med pilarna till vänster och höger om raden på datorn, och genom att svepa på mobilen. Under raden finns en prick per omdöme. De vita prickarna visar vilka omdömen som syns. Klickar besökaren på en prick visas det omdömet. På mobilen ligger fotot alltid överst.</li>
 <li>En lång text visas med ungefär fem rader och en länk <strong>Läs mer</strong> som visar resten. Du behöver inte korta texten själv.</li>
 <li>Fotot beskärs så att det fyller sin plats i kortet. Både stående och liggande foton fungerar, men personen bör stå mitt i bilden.</li>
 <li>Ett omdöme utan foto visas också, då bara med text.</li>
@@ -263,6 +268,52 @@ Skriv en <strong>Knapptext</strong> om du vill, annars står det Läs mer. Slå 
 <p>Omdömen från coacher skriver du på fliken <strong>Omdömen från coacher</strong>. De visas under atleternas omdömen med rubriken Vad våra coacher <em>säger</em>. Fälten fungerar som på fliken <strong>Omdömen</strong>. Skriv till exempel Head Coach · University of Tulsa i <strong>Rad under namnet</strong>.</p>
 <p><strong>Avsnittet Upptäck fördelarna</strong></p>
 <p>Avsnittet ”Upptäck fördelarna med att studera på college i USA” är dolt. Vill du visa det igen: slå på <strong>Visa avsnittet ”Upptäck fördelarna med att studera på college i USA”</strong> överst på fliken <strong>Omdömen</strong> och klicka på <strong>Uppdatera</strong>. Det ställer du in på varje språk för sig.</p>
+
+<h2 id="artiklar">Skriva en artikel (Senaste nytt)</h2>
+<p>Artiklarna visas i raden Senaste nytt längst ner på Start och Collegerekrytering, och alla samlas på sidan Artiklar. Varje artikel får en egen sida. Utan publicerade artiklar syns inte raden.</p>
+<ol>
+<li>Gå till <strong>Inlägg</strong> och klicka på <strong>Lägg till inlägg</strong>.</li>
+<li>Skriv artikelns rubrik där det står <strong>Lägg till rubrik</strong>.</li>
+<li>Skriv texten under rubriken. Enter ger ett nytt stycke.</li>
+<li>Mellanrubrik: skriv /rubrik på en tom rad och tryck Enter. Välj nivå i raden ovanför rubriken, under <strong>Rubriknivå</strong>: H2 för mellanrubrik och H3 för underrubrik.</li>
+<li>Länk: markera orden som ska bli länk, klicka på <strong>Länk</strong> i raden ovanför och klistra in adressen eller sök fram en sida. Tryck Enter.</li>
+<li>Till höger, på fliken <strong>Inlägg</strong>: klicka på <strong>Ange utvald bild</strong> och välj en bild. Den blir bakgrund på kortet och stor bild överst i artikeln.</li>
+<li>Öppna <strong>Kategorier</strong> och kryssa i en kategori, till exempel College eller Fotboll. Finns den inte, klicka på <strong>Lägg till kategori</strong>.</li>
+<li>Klicka på <strong>Utdrag</strong> och skriv en eller två meningar om artikeln. De visas på kortet.</li>
+<li>Klicka på <strong>Publicera</strong> och sedan på <strong>Publicera</strong> igen i rutan som öppnas. Nu syns artikeln på sajten.</li>
+</ol>
+<p>Bra att veta:</p>
+<ul>
+<li>Kortet visar kategorin, rubriken, början av utdraget och en pil. Hela kortet är en länk till artikeln. Utan utdrag visas början av artikeltexten.</li>
+<li>Kategorin syns som liten text ovanför rubriken på kortet. Har artikeln flera kategorier visas den första. Okategoriserad visas aldrig.</li>
+<li>På artikelsidan är kategorin en länk till alla artiklar i samma kategori.</li>
+<li>Använd H2 och H3 i texten. Artikelns rubrik högst upp är redan H1, så välj inte H1.</li>
+<li>En bild i texten lägger du in med /bild på en tom rad.</li>
+<li>Raden Senaste nytt visar de nio senaste artiklarna, den nyaste först. Sidan Artiklar visar alla.</li>
+<li>Får inte alla kort plats bläddrar besökaren med pilarna till vänster och höger om raden, eller sveper på mobilen. Under raden finns en prick per artikel. De vita prickarna visar vilka artiklar som syns.</li>
+<li>Vill du dölja en artikel: gör om den till utkast, se <a href="#utkast">Utkast och publicering</a>.</li>
+<li>En ny artikel kan bli en flash: klicka på <strong>Gör en flash av …</strong> i rutan <strong>Flash</strong>, se <a href="#flash">Flash: kortet i hörnet</a>.</li>
+<li>Sidan Artiklar finns inte i menyn från början. Vill du ha den där: lägg till ett menyval under <strong>Meny och sidfot</strong> med texten Artiklar och länken /artiklar/ (på engelska Articles och /articles/), se <a href="#meny">Ändra menyn och sidfoten</a>.</li>
+<li>Den engelska sajten visar bara engelska artiklar. Skapa den engelska versionen i rutan <strong>Språk</strong>, se <a href="#engelska">Engelska versioner</a>.</li>
+</ul>
+
+<h2 id="fragor">Vanliga frågor</h2>
+<p>Vanliga frågor visas längst ner på alla sidor, ovanför sidfoten. Besökaren klickar på en fråga för att se svaret. Svenska och engelska har var sin lista. Utan frågor syns inte avsnittet.</p>
+<ol>
+<li>Klicka på <strong>Vanliga frågor</strong> i vänstermenyn.</li>
+<li>Välj fliken <strong>Svenska</strong> eller <strong>English</strong>.</li>
+<li>Klicka på <strong>Lägg till fråga</strong>.</li>
+<li>Skriv frågan i <strong>Fråga</strong> och svaret i <strong>Svar</strong>.</li>
+<li>Klicka på <strong>Spara</strong>. Frågorna syns direkt på sajten.</li>
+</ol>
+<p>Bra att veta:</p>
+<ul>
+<li>Frågorna visas i samma ordning som i listan. Pilarna flyttar en fråga upp eller ner. Krysset tar bort den.</li>
+<li>I ett svar blir en tom rad ett nytt stycke. En webbadress som börjar med https:// blir en länk.</li>
+<li>Rubriken är Vanliga <em>frågor</em>. Du ändrar den i <strong>Fet del</strong> och <strong>Kursiv del</strong>.</li>
+<li>Under <strong>Visa inte på</strong> kryssar du i sidor där frågorna inte ska synas, till exempel Kontakta oss.</li>
+<li>På Start och Collegerekrytering ligger frågorna under raden Senaste nytt.</li>
+</ul>
 
 <h2 id="meny">Ändra menyn och sidfoten</h2>
 <p>Menyn högst upp och sidfoten längst ner är samma på alla sidor. Du ändrar dem på ett ställe: <strong>Meny och sidfot</strong> i vänstermenyn i wp-admin.</p>
@@ -314,4 +365,7 @@ Skriv en <strong>Knapptext</strong> om du vill, annars står det Läs mer. Slå 
 <p><strong>Hur tar jag bort ett event?</strong> Klicka på <strong>Ta bort</strong> i listan Event. Det hamnar i papperskorgen och kan tas tillbaka därifrån.</p>
 <p><strong>Kortet på Juniorutveckling har fel bild.</strong> Byt <strong>Kortbild</strong> i fliken 4 på Development-sidan.</p>
 <p><strong>Jag vill dölja en hel sida en stund.</strong> Gör om sidan till utkast. Kortet på Juniorutveckling försvinner samtidigt.</p>
+<p><strong>Artikeln syns inte i Senaste nytt.</strong> Kontrollera att den är publicerad. Raden visar de nio senaste, så en äldre artikel kan ligga bara på sidan Artiklar.</p>
+<p><strong>Kortet för en artikel saknar bild.</strong> Välj en bild under <strong>Ange utvald bild</strong> i artikeln.</p>
+<p><strong>Behöver jag göra något för att namnen på atletkorten ska synas?</strong> Nej. Korten på Våra idrottare får en mörk skugga nertill över bilden, så att namn och sport syns även på ljusa foton.</p>
 <p><strong>Menyn eller en text ser konstig ut efter en ändring.</strong> Klicka på <strong>Återställ dagens text</strong> vid fältet, eller <strong>Återställ till ursprunget</strong> under Meny och sidfot.</p>

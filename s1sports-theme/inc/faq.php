@@ -92,7 +92,7 @@ function s1_faq_screen(): void {
     <div class="wrap s1faq">
         <h1>Vanliga frågor</h1>
         <?php if (isset($_GET['s1_saved'])) echo '<div class="notice notice-success is-dismissible"><p>Sparat. Frågorna syns direkt på sajten.</p></div>'; ?>
-        <p>Frågorna och svaren visas längst ner på alla sidor, ovanför sidfoten. Besökaren klickar på en fråga för att se svaret. Svenska och engelska ändras var för sig. Utan frågor visas ingen sådan del.</p>
+        <p>Frågorna och svaren visas längst ner på alla sidor, ovanför sidfoten. Besökaren klickar på en fråga för att se svaret. Svenska och engelska ändras var för sig. Utan frågor visas ingen sådan del. <a href="<?php echo esc_url(admin_url('admin.php?page=s1-guide#fragor')); ?>" target="_blank" rel="noopener">Instruktioner för vanliga frågor</a></p>
         <nav class="nav-tab-wrapper">
             <a class="nav-tab<?php echo $lang === 'sv' ? ' nav-tab-active' : ''; ?>" href="<?php echo esc_url($base); ?>">Svenska (s1sports.se)</a>
             <a class="nav-tab<?php echo $lang === 'en' ? ' nav-tab-active' : ''; ?>" href="<?php echo esc_url($base . '&s1_lang=en'); ?>">English (s1sports.co)</a>
