@@ -107,14 +107,11 @@ function s1_review_section(array $reviews, string $bold, string $italic, string 
         . '<h2 class="' . esc_attr($heading_class) . 'bde-dual-heading s1-reviews__heading"> <span data-style="primary" class="dual-heading--primary">' . esc_html($bold) . '</span> '
         . '<span data-style="secondary" class="dual-heading--secondary">' . esc_html($italic) . '</span> </h2>';
     $count = count($reviews);
-    if ($count > 1) {
-        $out .= '<div class="s1-reviews__nav" hidden>'
-            . '<button type="button" class="s1-reviews__arrow" data-dir="-1" aria-label="' . esc_attr(s1_text('Föregående omdöme', 'Previous review')) . '">&#8249;</button>'
-            . '<button type="button" class="s1-reviews__arrow" data-dir="1" aria-label="' . esc_attr(s1_text('Nästa omdöme', 'Next review')) . '">&#8250;</button></div>';
-    }
+    $nav = $count > 1 ? s1_carousel_nav('s1-reviews__arrow', s1_text('Föregående omdöme', 'Previous review'), s1_text('Nästa omdöme', 'Next review')) : '';
     return $out . '</div>'
+        . '<div class="s1-carousel-stage">' . $nav
         . '<div class="s1-reviews__grid s1-reviews__grid--' . min($count, 3) . '"' . ($count > 1 ? ' tabindex="0"' : '') . '>' . implode('', array_map('s1_review_card', $reviews)) . '</div>'
-        . '</div></section>';
+        . '</div></div></section>';
 }
 
 /** Put the review sections (athletes, then coaches) right after the "Idrotta på college" section. */

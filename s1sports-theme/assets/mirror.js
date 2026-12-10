@@ -137,7 +137,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const grid = section.querySelector('.s1-reviews__grid');
     if (!grid) return;
     const cards = [...grid.querySelectorAll('.s1-review')];
-    const nav = section.querySelector('.s1-reviews__nav');
+    const nav = section.querySelector('.s1-carousel-nav');
     const arrows = nav ? [...nav.querySelectorAll('.s1-reviews__arrow')] : [];
     const row = !grid.classList.contains('s1-reviews__grid--1');
     const updateArrows = () => {
@@ -190,16 +190,16 @@ document.addEventListener('DOMContentLoaded', () => {
     grid.querySelectorAll('img').forEach(img => { if (!img.complete) img.addEventListener('load', layout, { once: true }); });
     layout();
   });
-  // Articles ("Senaste nytt"): the row of cards scrolls sideways, the arrows move it one card at a time.
+  // Articles ("Senaste nytt"): the row of cards scrolls sideways, the arrows on its sides move it one card at a time.
   document.querySelectorAll('.s1-art-carousel').forEach(section => {
     const row = section.querySelector('.s1-art-row');
-    const nav = section.querySelector('.s1-art-nav');
+    const nav = section.querySelector('.s1-carousel-nav');
     if (!row || !nav) return;
     const arrows = [...nav.querySelectorAll('.s1-art-arrow')];
     const update = () => {
       const max = row.scrollWidth - row.clientWidth;
       nav.hidden = max < 2;
-      arrows.forEach(arrow => { arrow.disabled = arrow.dataset.dir === '-1' ? row.scrollLeft < 2 : row.scrollLeft > max - 2; });
+      arrows.forEach(arrow => { arrow.disabled = arrow.dataset.dir === '-1' ? row.scrollLeft < 4 : row.scrollLeft > max - 4; });
     };
     arrows.forEach(arrow => arrow.addEventListener('click', () => {
       const card = row.querySelector('.s1-art-card');

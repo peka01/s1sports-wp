@@ -66,17 +66,27 @@ function s1_article_card(WP_Post $post): string {
         . '</a>';
 }
 
-/** The row of article cards with the "Senaste nytt" label, arrows and a link to all articles. */
+/** The row of article cards with the "Senaste nytt" label, an arrow on each side and a link to all articles. */
 function s1_article_carousel(array $posts, string $label, bool $all_link = true): string {
     if (!$posts) return '';
     $out = '<section class="bde-section s1-art-carousel" aria-label="' . esc_attr($label) . '"><div class="section-container">'
-        . '<h2 class="s1-art-pill">' . esc_html($label) . '</h2>'
-        . '<div class="s1-art-row" tabindex="0">' . implode('', array_map('s1_article_card', $posts)) . '</div>'
-        . '<div class="s1-art-foot"><div class="s1-art-nav" hidden>'
-        . '<button type="button" class="s1-art-arrow" data-dir="-1" aria-label="' . esc_attr(s1_text('Föregående artiklar', 'Previous articles')) . '">' . s1_article_icon('arrow-left', 18) . '</button>'
-        . '<button type="button" class="s1-art-arrow" data-dir="1" aria-label="' . esc_attr(s1_text('Nästa artiklar', 'Next articles')) . '">' . s1_article_icon('arrow-right', 18) . '</button></div>';
+        . '<div class="s1-art-head"><h2 class="s1-art-pill">' . esc_html($label) . '</h2>';
     if ($all_link) $out .= '<a class="s1-art-all" href="' . esc_url(s1_article_list_url()) . '">' . esc_html(s1_text('Alla artiklar', 'All articles')) . s1_article_icon('arrow-right', 16) . '</a>';
-    return $out . '</div></div></section>';
+    return $out . '</div>'
+        . '<div class="s1-carousel-stage">' . s1_carousel_nav('s1-art-arrow', s1_text('Föregående artiklar', 'Previous articles'), s1_text('Nästa artiklar', 'Next articles'))
+        . '<div class="s1-art-row" tabindex="0">' . implode('', array_map('s1_article_card', $posts)) . '</div></div>'
+        . '</div></section>';
+}
+
+/**
+ * The two arrows of a sideways row, on its left and right side, centred on the cards (used by the
+ * articles and the reviews). Hidden until the script finds that the row scrolls (assets/mirror.js).
+ */
+function s1_carousel_nav(string $class, string $previous, string $next): string {
+    return '<div class="s1-carousel-nav" hidden>'
+        . '<button type="button" class="s1-carousel-arrow s1-carousel-arrow--prev ' . esc_attr($class) . '" data-dir="-1" aria-label="' . esc_attr($previous) . '">' . s1_article_icon('arrow-left', 18) . '</button>'
+        . '<button type="button" class="s1-carousel-arrow s1-carousel-arrow--next ' . esc_attr($class) . '" data-dir="1" aria-label="' . esc_attr($next) . '">' . s1_article_icon('arrow-right', 18) . '</button>'
+        . '</div>';
 }
 
 /** Start/Home and the College page: the latest articles above the FAQ and the footer. */
