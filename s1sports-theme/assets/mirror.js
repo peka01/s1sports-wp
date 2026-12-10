@@ -210,6 +210,47 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('resize', update);
     update();
   });
+  // Sideways rows (articles, reviews): a dot per card under the row, the cards in view are lit; a click on a dot scrolls to its card.
+  document.querySelectorAll('.s1-carousel-stage').forEach(stage => {
+    const row = stage.querySelector('.s1-art-row, .s1-reviews__grid');
+    if (!row) return;
+    const cards = [...row.children];
+    if (cards.length < 2) return;
+    const sv = document.documentElement.lang.startsWith('sv');
+    const dots = document.createElement('div');
+    dots.className = 's1-carousel-dots';
+    dots.hidden = true;
+    dots.setAttribute('role', 'group');
+    dots.setAttribute('aria-label', sv ? 'Välj kort' : 'Choose a card');
+    const buttons = cards.map((card, i) => {
+      const dot = document.createElement('button');
+      dot.type = 'button';
+      dot.className = 's1-carousel-dot';
+      dot.setAttribute('aria-label', (sv ? 'Kort ' : 'Card ') + (i + 1) + (sv ? ' av ' : ' of ') + cards.length);
+      dot.addEventListener('click', () => {
+        const max = row.scrollWidth - row.clientWidth;
+        row.scrollTo({ left: Math.min(max, card.offsetLeft - cards[0].offsetLeft), behavior: 'smooth' });
+      });
+      dots.appendChild(dot);
+      return dot;
+    });
+    stage.after(dots);
+    const update = () => {
+      dots.hidden = row.scrollWidth - row.clientWidth < 2;
+      const box = row.getBoundingClientRect();
+      cards.forEach((card, i) => {
+        const r = card.getBoundingClientRect();
+        const seen = Math.min(r.right, box.right) - Math.max(r.left, box.left);
+        const active = seen > r.width * 0.6;
+        buttons[i].classList.toggle('is-active', active);
+        buttons[i].setAttribute('aria-current', active ? 'true' : 'false');
+      });
+    };
+    row.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    window.addEventListener('load', update);
+    update();
+  });
   // Våra idrottare: filter on sport (buttons) and on year to the USA / signed (dropdown) together.
   const athleteFilter = document.querySelector('#s1a-filter');
   const athleteGrid = document.querySelector('#my-ajax-loop');

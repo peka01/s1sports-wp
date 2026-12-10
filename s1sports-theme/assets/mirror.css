@@ -83,7 +83,8 @@
 .s1-reviews__head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 28px}
 .s1-reviews__grid{display:grid;gap:24px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
 /* Two or more reviews: one row that scrolls sideways, about three cards wide on a computer, a card and a bit of the next on a phone. */
-.s1-reviews__grid:not(.s1-reviews__grid--1){display:flex;align-items:flex-start;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding:0;scrollbar-width:thin;scrollbar-color:#3a3a3a transparent;padding:1px 1px 12px}
+.s1-reviews__grid:not(.s1-reviews__grid--1){display:flex;align-items:flex-start;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding:0;scrollbar-width:none;padding:1px}
+.s1-reviews__grid::-webkit-scrollbar{display:none}
 .s1-reviews__grid:not(.s1-reviews__grid--1) .s1-review{flex:0 0 calc((100% - 48px) / 3);min-width:280px;scroll-snap-align:start}
 .s1-reviews__grid:focus-visible{outline:2px solid #fff;outline-offset:4px;border-radius:24px}
 .s1-review{display:flex;flex-direction:column;margin:0;overflow:hidden;border-radius:24px;background:#161616;border:1px solid #262626;font-family:Roboto,sans-serif}
@@ -197,3 +198,11 @@
 .s1-carousel-arrow:focus-visible{outline:2px solid #fff;outline-offset:3px}
 @media(max-width:1199px){.s1-carousel-nav{inset:0 8px}}
 @media(max-width:767px){.s1-carousel-nav{display:none}}
+/* Dots under a sideways row (made by assets/mirror.js): one per card, the cards in view are white. A click on a dot brings its card into view. */
+.s1-carousel-dots{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;width:100%;margin-top:18px}
+.s1-carousel-dots[hidden]{display:none}
+.s1-carousel-dot{display:grid;place-items:center;width:22px;height:22px;padding:0;border:0;background:transparent;cursor:pointer}
+.s1-carousel-dot::before{content:"";width:8px;height:8px;border-radius:50%;background:#5a5a5a;transition:background .2s,transform .2s}
+.s1-carousel-dot:hover::before{background:#a8a8a8}
+.s1-carousel-dot.is-active::before{background:#fff;transform:scale(1.15)}
+.s1-carousel-dot:focus-visible{outline:2px solid #fff;outline-offset:0;border-radius:50%}
