@@ -7,9 +7,12 @@ Read `AGENTS.md` before changing code; its rules apply here too.
 ## Repo
 
 - Fork of github.com/maxloman97/s1sports-wp. `origin` is the fork (peka01/s1sports-wp), `upstream` is Max's original.
-- The fork is Per's own. Commit and push straight to `main` on `origin`: no feature branches, no pull requests. Never push to `upstream`.
+- Two developers work in the fork: Per (owner) and Malin (collaborator). Commit and push straight to `main` on `origin`: no feature branches, no pull requests. Never push to `upstream`.
+- The other developer may have pushed since you last looked: run `git pull --rebase` before starting work, before every push and before every deploy. Never force-push `main`.
 - `s1sports-theme/` is the active theme, `s1sports-content/` the content plugin. Nothing deploys automatically: a change reaches the site only when it is deployed with `scripts/deploy.mjs` (see Deploy below).
 - `scripts/wp.mjs` is a REST API client for the live site. Credentials live in `.env` in the repo root (an Application Password, admin rights), or in a cloud session in the environment's network secret. `.env` is gitignored; never print, commit or copy its contents.
+- Each developer has their own WordPress administrator user and their own Application Password; never share or reuse someone else's. A new developer copies `.env.example` to `.env` and fills in their own values, then runs `node scripts/wp.mjs check`.
+- Project knowledge goes in this file, not in Claude's personal memory: memory stays on one computer and the other developer never sees it. When you learn something about the project that the next session needs (a field name, a pitfall, a rule), add it here and commit it.
 
 ## Where each kind of change lives
 
@@ -45,11 +48,11 @@ After deploying to the live site, `node scripts/check-live.mjs` runs by itself (
     node scripts/deploy.mjs both --write           # plugin first, then theme
     node scripts/deploy.mjs theme --ref <commit> --write   # roll back to an older commit
 
-Commit and push first, bump the version in `style.css` / `s1sports-content.php` for every release, show the dry run and ask for the go-ahead before `--write`. A zip for a manual upload, if ever needed: `git archive --format=zip -o s1sports-theme-X.Y.Z.zip HEAD s1sports-theme`.
+Pull, commit and push first, bump the version in `style.css` / `s1sports-content.php` for every release, show the dry run and ask for the go-ahead before `--write`. `--write` fetches `origin` and refuses to deploy a commit that is not on `origin/main`, and, without `--ref`, a checkout that is behind `origin/main`: deploying an old checkout would roll back what the other developer has already deployed. Check `node scripts/deploy.mjs status` (last deploys and who made them) before a release. If you both bump the same version number, the one who pulls second takes the next number. A zip for a manual upload, if ever needed: `git archive --format=zip -o s1sports-theme-X.Y.Z.zip HEAD s1sports-theme`.
 
 ## Cloud sessions
 
-Use the cloud environment **s1sports-wp**: its network allows s1sports.se and s1sports.co, and the Application Password is saved there as a network secret for s1sports.se, which the proxy adds to every request. No `.env` is needed in the cloud. `scripts/lib/env.mjs` makes Node's fetch use the session's proxy (it re-runs the script with `NODE_USE_ENV_PROXY=1`), so `wp.mjs`, `check-live.mjs` and `deploy.mjs` run as usual. Playground does not work in the cloud (it needs wordpress.org).
+Use a cloud environment of your own (Per's is **s1sports-wp**): its network allows s1sports.se and s1sports.co, and your own Application Password is saved there as a network secret for s1sports.se, which the proxy adds to every request. No `.env` is needed in the cloud. `scripts/lib/env.mjs` makes Node's fetch use the session's proxy (it re-runs the script with `NODE_USE_ENV_PROXY=1`), so `wp.mjs`, `check-live.mjs` and `deploy.mjs` run as usual. Playground does not work in the cloud (it needs wordpress.org).
 
 ## Rules
 

@@ -112,10 +112,25 @@ if (ref === 'HEAD') {
   const dirty = git('status', '--porcelain', '--', ...plan.map((p) => p.pkg.folder));
   if (dirty) console.log('\nNote: uncommitted changes are NOT included (only committed files are deployed):\n' + dirty.split('\n').map((l) => '  ' + l).join('\n'));
 }
+// Two developers push to main. Deploying a commit that is not pushed, or a checkout that is behind
+// origin/main, would roll back what the other one has already deployed. --write refuses both.
+let fetched = true;
+try { git('fetch', '--quiet', 'origin', 'main'); } catch { fetched = false; }
+const problems = [];
+let remoteKnown = true;
 try {
-  const onMain = git('branch', '-r', '--contains', sha).split('\n').some((b) => b.trim() === 'origin/main');
-  if (!onMain) console.log(`\nNote: ${sha} is not on origin/main (not pushed yet, or a branch).`);
-} catch { /* no remote info */ }
+  const isAncestor = (a, b) => spawnSync('git', ['merge-base', '--is-ancestor', a, b], { cwd: root }).status === 0;
+  const remote = git('rev-parse', '--short', 'origin/main');
+  if (!isAncestor(sha, 'origin/main')) problems.push(`${sha} is not on origin/main: push it first (git pull --rebase, then git push).`);
+  if (ref === 'HEAD' && !isAncestor('origin/main', sha)) {
+    const behind = git('rev-list', '--count', `${sha}..origin/main`);
+    problems.push(`This checkout is ${behind} commit(s) behind origin/main (${remote}): someone else has pushed. Run git pull --rebase first.`);
+  }
+} catch { remoteKnown = false; }
+if (!fetched) console.log('\nNote: could not fetch origin; checked against the last known origin/main.');
+if (!remoteKnown) problems.push('origin/main is unknown here, so this commit cannot be checked: run git fetch origin.');
+if (problems.length) console.log('\n' + (write ? 'Not deployed:' : 'Before --write:') + '\n' + problems.map((p) => '  - ' + p).join('\n'));
+if (write && problems.length) process.exit(1);
 
 if (!write) {
   console.log('\nDry run, nothing changed. Add --write to deploy.');
