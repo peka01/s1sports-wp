@@ -22,12 +22,19 @@ function s1_faq(string $lang): array {
     ];
 }
 
-/** An answer as paragraphs: an empty line starts a new paragraph, web addresses become links. */
+/**
+ * An answer as paragraphs: an empty line starts a new paragraph, [link text](https://…) becomes a
+ * link with that text, and a bare web address becomes a link showing the address.
+ */
 function s1_faq_answer_html(string $text): string {
     $out = '';
     foreach (preg_split('/\R\s*\R/', trim($text)) ?: [] as $paragraph) {
         if (trim($paragraph) === '') continue;
-        $out .= '<p>' . make_clickable(nl2br(esc_html(trim($paragraph)), false)) . '</p>';
+        $html = esc_html(trim($paragraph));
+        $html = preg_replace_callback('~\[([^\]\r\n]+)\]\(((?:https?://|/)[^\s()]+)\)~u', static function (array $m): string {
+            return '<a href="' . esc_url(html_entity_decode($m[2], ENT_QUOTES)) . '">' . $m[1] . '</a>';
+        }, $html) ?? $html;
+        $out .= '<p>' . make_clickable(nl2br($html, false)) . '</p>';
     }
     return $out;
 }
@@ -92,7 +99,7 @@ function s1_faq_screen(): void {
     <div class="wrap s1faq">
         <h1>Vanliga frågor</h1>
         <?php if (isset($_GET['s1_saved'])) echo '<div class="notice notice-success is-dismissible"><p>Sparat. Frågorna syns direkt på sajten.</p></div>'; ?>
-        <p>Frågorna och svaren visas längst ner på alla sidor, ovanför sidfoten. Besökaren klickar på en fråga för att se svaret. Svenska och engelska ändras var för sig. Utan frågor visas ingen sådan del. <a href="<?php echo esc_url(admin_url('admin.php?page=s1-guide#fragor')); ?>" target="_blank" rel="noopener">Instruktioner för vanliga frågor</a></p>
+        <p>Frågorna och svaren visas längst ner på alla sidor, ovanför sidfoten. Besökaren klickar på en fråga för att se svaret. Svenska och engelska ändras var för sig. Utan frågor visas ingen sådan del. En länk med egen text skriver du så här i svaret: <code>[Läs mer](https://s1sports.se/sida/)</code>. <a href="<?php echo esc_url(admin_url('admin.php?page=s1-guide#fragor')); ?>" target="_blank" rel="noopener">Instruktioner för vanliga frågor</a></p>
         <nav class="nav-tab-wrapper">
             <a class="nav-tab<?php echo $lang === 'sv' ? ' nav-tab-active' : ''; ?>" href="<?php echo esc_url($base); ?>">Svenska (s1sports.se)</a>
             <a class="nav-tab<?php echo $lang === 'en' ? ' nav-tab-active' : ''; ?>" href="<?php echo esc_url($base . '&s1_lang=en'); ?>">English (s1sports.co)</a>
